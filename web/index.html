@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenTehran — Tehran in 3D, built together</title>
+    <meta name="description" content="Explore Tehran in 3D and help build a shared open-world model of the entire city for games, virtual tours and urban design." />
+    <meta name="theme-color" content="#fafaf8" />
+    <link rel="icon" href="/assets/landing/mark.svg" />
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/landing/tehran.webp" as="image" />
+    <link rel="stylesheet" href="/landing.css" />
+    <script type="module" src="/landing.js"></script>
+  </head>
+  <body id="top">
+    <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+      <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+      <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+      <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3.3 3.3 0 0 1 0 6.4M18 14a5 5 0 0 1 4 5v1"/></symbol>
+      <symbol id="map" viewBox="0 0 24 24"><path d="m2 5 6-3 8 3 6-3v17l-6 3-8-3-6 3Zm6-3v17m8 3V5"/></symbol>
+      <symbol id="buildings" viewBox="0 0 24 24"><path d="M3 22V7l9-5v20m0-14 9 3v11M1 22h22M7.5 8v1m0 3v1m0 3v1m9-4v1m0 3v1"/></symbol>
+      <symbol id="road" viewBox="0 0 24 24"><path d="M7.5 3 2 21M16.5 3 22 21M12 3v3m0 4v3m0 5v3"/></symbol>
+      <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.2-8 12-8 12s-8-6.8-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+      <symbol id="cube" viewBox="0 0 24 24"><path d="m12 1.8 9 5.1v10.2l-9 5.1-9-5.1V6.9ZM3 7l9 5 9-5m-9 5v10"/></symbol>
+    </svg>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#top" dir="ltr"><img src="/assets/landing/mark.svg" width="39" height="39" alt="" />OpenTehran</a>
+        <nav id="nav">
+          <a href="#project" data-fa="درباره پروژه">The project</a>
+          <a href="#uses" data-fa="کاربردها">Use cases</a>
+          <a href="#contribute" data-fa="مشارکت">Contribute</a>
+          <a href="#faq" data-fa="پرسش‌ها">FAQ</a>
+          <a class="mobile-map" href="/explore.html#map" data-fa="نقشه شهر">Open map</a>
+        </nav>
+        <div class="actions">
+          <button id="language"><svg><use href="#globe"/></svg><span lang="fa">فارسی</span></button>
+          <a class="button dark" href="/explore.html#map"><span data-fa="نقشه شهر">Open map</span><svg><use href="#diagonal"/></svg></a>
+          <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <svg id="contours" aria-hidden="true" viewBox="0 0 1440 800" preserveAspectRatio="none"></svg>
+        <div class="wrap hero">
+          <div class="lead">
+            <div class="eyebrow"><span class="dot"></span><span data-fa="پروژهٔ شهر باز">Open world project</span></div>
+            <h1><span data-fa="تهران سه‌بعدی،">Tehran in 3D.</span><br/><em data-fa="با هم می‌سازیم.">Built together.</em></h1>
+            <p data-fa="اوپن‌تهران پروژه‌ای مشارکتی برای ساخت یک مدل سه‌بعدی جهان‌باز از تمام شهر تهران است. در شهر بگردید و در ساختن آن سهیم شوید.">OpenTehran is a collaborative project to build a 3D open-world model of the entire city of Tehran.</p>
+            <div class="buttons">
+              <a class="button primary" href="/explore.html"><span data-fa="گشت‌وگذار در شهر">Explore the city</span><svg><use href="#arrow"/></svg></a>
+              <a class="button secondary" href="#contribute"><svg><use href="#people"/></svg><span data-fa="چطور مشارکت کنم؟">How to contribute</span></a>
+            </div>
+          </div>
+          <figure class="diorama" dir="ltr">
+            <div class="scene">
+              <img class="city" src="/assets/landing/tehran.webp" width="1024" height="1024" alt="An illustrated miniature of Tehran, with Azadi and Milad towers, tree-lined roads and the Alborz mountains." data-fa-alt="تصویری مینیاتوری از تهران با برج‌های آزادی و میلاد، خیابان‌های پردرخت و کوه‌های البرز" fetchpriority="high" />
+              <a class="marker milad" href="/explore.html#milad"><b data-fa="برج میلاد">Milad Tower</b><i></i></a>
+              <a class="marker azadi" href="/explore.html"><b data-fa="میدان آزادی">Azadi Square</b><i></i></a>
+            </div>
+            <figcaption><svg><use href="#pin"/></svg>35.6892° N &nbsp; 51.3890° E</figcaption>
+          </figure>
+        </div>
+      </section>
+      <div class="metrics">
+        <dl class="wrap">
+          <div><dt><svg><use href="#map"/></svg><span data-fa="منطقه شهری">City districts</span></dt><dd data-fa="۲۲">22</dd></div>
+          <div><dt><svg><use href="#buildings"/></svg><span data-fa="پلان ساختمان">Building footprints</span></dt><dd data-fa="۷۲۴٬۶۰۹">724,609</dd></div>
+          <div><dt><svg><use href="#road"/></svg><span data-fa="قطعه مسیر و خیابان">Road &amp; path segments</span></dt><dd data-fa="۶۵۴٬۷۱۴">654,714</dd></div>
+          <div><dt><svg><use href="#pin"/></svg><span data-fa="میدان در راهنمای شهر">Squares in the guide</span></dt><dd data-fa="۶۷">67</dd></div>
+        </dl>
+      </div>
+      <section class="wrap section project" id="project">
+        <div class="viewer">
+          <img src="/assets/landing/milad.jpg" loading="lazy" alt="Milad Tower in the playable world" data-fa-alt="برج میلاد در جهان سه‌بعدی تهران" />
+          <canvas id="model" hidden aria-label="3D model of Milad Tower. Drag or use the left and right arrow keys to rotate." tabindex="0"></canvas>
+          <span><svg><use href="#cube"/></svg><span data-fa="برج میلاد · ۴۳۵ متر">Milad Tower · 435 m</span></span>
+          <div class="viewer-actions" hidden>
+            <span><svg><path d="M3 12h18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><span data-fa="برای چرخاندن بکشید">Drag to rotate</span></span>
+            <button id="zoom" type="button" aria-label="View whole tower"><svg><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="plus" d="M10 7v6"/></svg></button>
+            <button id="spin" type="button" aria-label="Pause rotation"><svg><path class="pause" d="M8 5v14m8-14v14"/><path class="play" d="M7 4v16l12-8Z"/></svg></button>
+          </div>
+        </div>
+        <div class="copy">
+          <div class="eyebrow" data-fa="درباره پروژه">The project</div>
+          <h2 data-fa="از نقشه تا خیابان">From a map to a city you can walk through.</h2>
+          <p data-fa="نقشه‌های آزاد و تصاویر ماهواره‌ای جای خیابان‌ها، ساختمان‌ها و کوه‌ها را مشخص می‌کنند. مردم هر محله جزئیاتی مثل سردر بازار، مسیر اتوبوس یا نمای یک برج را به شهر اضافه می‌کنند.">Open maps and satellite imagery give us the streets, buildings and terrain. People who know Tehran add the details: a bazaar entrance, a bus lane, the shape of a familiar tower.</p>
+          <p data-fa="همهٔ مناطق تهران در مدل هستند. هنوز خیابان‌های زیادی به جزئیات بیشتری نیاز دارند. از میدان آزادی شروع کنید یا با آسانسور برج میلاد تا سکوی دید در ارتفاع ۲۸۰ متری بروید.">All 22 districts are represented, with plenty still to refine. Start in Azadi Square or ride the elevator to Milad Tower’s 280-metre observation deck.</p>
+          <div class="destinations">
+            <a class="textlink" href="/explore.html#milad"><span data-fa="بازدید از برج میلاد">Visit Milad Tower</span><svg><use href="#arrow"/></svg></a>
+            <a class="textlink" href="/explore.html#discover"><span data-fa="مکان‌های تازه">Browse new places</span><svg><use href="#arrow"/></svg></a>
+          </div>
+        </div>
+      </section>
+      <section id="uses" class="section uses">
+        <div class="wrap">
+          <div class="eyebrow" data-fa="کاربردها">Use cases</div>
+          <h2 data-fa="شما با تهران چه می‌سازید؟">What could you build?</h2>
+          <div class="cards">
+            <article><img src="/assets/landing/play.webp" loading="lazy" width="640" height="640" alt="" />
+              <h3 data-fa="بازی و شبیه‌سازی">Games &amp; simulations</h3>
+              <p data-fa="در خیابان‌های واقعی تهران مسابقه طراحی کنید یا محل مأموریت‌های یک بازی جهان‌باز را بسازید.">Design a driving game on real Tehran streets or set an open-world adventure in a neighbourhood you know.</p>
+            </article>
+            <article><img src="/assets/landing/visit.webp" loading="lazy" width="640" height="640" alt="" />
+              <h3 data-fa="گردشگری مجازی">Virtual tours</h3>
+              <p data-fa="با پیوند دادن میدان‌ها و بناهای تاریخی یک مسیر گردشگری بسازید و خاطرات محله‌تان را روایت کنید.">Connect landmarks into a walking tour, share local history or help someone explore a place before they visit.</p>
+            </article>
+            <article><img src="/assets/landing/plan.webp" loading="lazy" width="640" height="640" alt="" />
+              <h3 data-fa="طراحی و آموزش شهری">Urban design &amp; education</h3>
+              <p data-fa="یک خیابان را بازطراحی کنید، ایده‌های معماری را در بافت شهر ببینید یا دربارهٔ تأثیر مسیرها بر محله‌ها آموزش دهید.">Mock up a new street layout, put a building proposal in context or teach how transport connects the city.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="contribute" class="section wrap contribute">
+        <div class="copy">
+          <div class="eyebrow" data-fa="مشارکت">Contribute</div>
+          <h2 data-fa="از محله‌تان شروع کنید.">Start with a street you know.</h2>
+          <p data-fa="برای اولین مشارکت نیازی به برنامه‌نویسی نیست. یک مکان جاافتاده را ثبت کنید یا اطلاعات فعلی را با مشاهدات محلی بررسی کنید.">You don’t need to code to help. Add a missing place, verify a street name or check a landmark against your own photos.</p>
+          <a class="button primary" href="/explore.html#tasks"><span data-fa="مشاهدهٔ کارهای شهر">Open world tasks</span><svg><use href="#diagonal"/></svg></a>
+        </div>
+        <ol>
+          <li><h3 data-fa="نقطه‌ای را پیدا کنید">Find a spot</h3><p data-fa="روی نقشه نشانی را جست‌وجو کنید یا با نگه داشتن انگشت، مکان دلخواهتان را علامت بزنید.">Search the map or long-press a location to drop a pin. Compare it with a recent photo or a visit on foot.</p></li>
+          <li><h3 data-fa="یک کار انتخاب کنید">Claim a task</h3><p data-fa="از منوی نقشه، World tasks را باز کنید. یک کار آزاد را انتخاب کنید یا کار تازه‌ای برای نقطهٔ خود بسازید.">Open World tasks from the map menu. Claim an open task or add one at your pin. Claims last one hour.</p></li>
+          <li><h3 data-fa="یافته‌هایتان را ثبت کنید">Publish your findings</h3><p data-fa="نام و دسته‌بندی مکان را وارد کنید. منبع یا یادداشت بازدید خود را اضافه کنید تا دیگران هم بتوانند آن را بررسی کنند.">Enter a place name and category, then add a source or survey notes so others can check your work.</p></li>
+        </ol>
+      </section>
+      <section id="faq" class="section wrap faq">
+        <h2 data-fa="پرسش‌های متداول">Common questions</h2>
+        <div>
+          <details><summary data-fa="چطور در شهر حرکت کنم؟">How do I explore the world?</summary>
+            <p data-fa="برای حرکت از کلیدهای جهت یا دکمه‌های لمسی استفاده کنید. J راهنمای شهر، F خودرو، M نقشه و N تغییر نور روز است.">Use the arrow keys or touch controls to move. Press J for the city guide, F to switch between walking and driving, M for the map and N to change the time of day.</p></details>
+          <details><summary data-fa="مدل چقدر به واقعیت نزدیک است؟">How accurate is the model?</summary>
+            <p data-fa="طرح شهر بر پایهٔ داده‌های نقشه و تصاویر ماهواره‌ای است. بعضی از نماها و ارتفاع‌ها تقریبی‌اند و با کمک مشارکت‌کنندگان دقیق‌تر می‌شوند.">The street network and building footprints come from mapped data and imagery. Some heights and façades are estimates. Contributors improve them using local references.</p></details>
+          <details><summary data-fa="سازندگان مدل سه‌بعدی و برنامه‌نویسان چطور کمک کنند؟">How can 3D artists and developers help?</summary>
+            <p data-fa="از نقشهٔ پیشرفت، بخشی از شهر را انتخاب کنید و برای اصلاح ساختمان‌ها، بافت‌ها یا حرکت‌ها با تیم هماهنگ شوید. برای مقایسه، تصاویر قبل و بعد را از یک زاویه ثبت کنید.">Use the map’s grid heatmap to pick an area. Coordinate through World tasks, then refine geometry, materials or movement in the Three.js world. Capture before-and-after views from the same angle.</p></details>
+          <details><summary data-fa="داده‌ها از کجا آمده‌اند؟">Where does the data come from?</summary>
+            <p><span data-fa="منابع شامل مشارکت‌کنندگان اوپن‌استریت‌مپ، داده‌های ساختمان مایکروسافت و تصاویر سنتینل کوپرنیک هستند. برای بازاستفاده مجوز هر منبع را ببینید.">Sources include OpenStreetMap contributors, Microsoft Global ML Building Footprints and Copernicus Sentinel imagery. Check individual licences before reusing assets.</span> <a href="/assets/city-credits.txt" data-fa="فهرست منابع">View the source register.</a></p></details>
+        </div>
+      </section>
+    </main>
+    <footer><div class="wrap bar">
+      <a class="brand" href="#top" dir="ltr"><img src="/assets/landing/mark.svg" width="32" height="32" alt="" />OpenTehran</a>
+      <a href="/assets/city-credits.txt" data-fa="منابع و مجوزها">Data &amp; credits</a>
+      <a href="#top" data-fa="بازگشت به بالا ↑">Back to top ↑</a>
+    </div></footer>
+  </body>
+</html>

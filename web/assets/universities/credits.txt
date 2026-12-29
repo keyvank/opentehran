@@ -1,0 +1,28 @@
+OpenTehran · University lettering and architectural details
+
+The following local WebPs are adapted from Wikimedia Commons. Processing:
+perspective correction, crop, resizing, sharpening or transparent colour
+masks, as specified for each in tools/campus_materials.py. Licence terms
+apply to the corresponding derivative image. No endorsement is implied.
+
+sharif.webp · Mani1, public domain
+https://commons.wikimedia.org/wiki/File:Sharif_univ.JPG
+
+sharif-seal.webp · AliGoli2006, CC0 1.0
+https://commons.wikimedia.org/wiki/File:Sharif-University-of-Technology.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+
+beheshti.webp · Wiki66, CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Sbu-logo.jpg
+https://creativecommons.org/licenses/by-sa/3.0/
+
+amirkabir.webp · Behnood Bandi, CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:AUT2.JPG
+https://creativecommons.org/licenses/by-sa/4.0/
+
+library.webp, clock.webp · Shiasun, CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Central_Library_of_the_University_of_Tehran.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Campus outlines, building footprints and routes: © OpenStreetMap contributors,
+ODbL 1.0 via Geofabrik. See ../city-credits.txt and docs/universities/README.md.

@@ -1,0 +1,108 @@
+OpenTehran · Azadi Square
+
+Geometry, place names, roads, district boundaries and bridge records
+© OpenStreetMap contributors, ODbL 1.0, via Geofabrik Iran.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Terrain: Produced using Copernicus WorldDEM™-30 © DLR e.V. 2010–2014
+and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS
+by the European Union and ESA; all rights reserved. Surface model filtered,
+reprojected, resampled and locally leveled at the Azadi plaza.
+https://registry.opendata.aws/copernicus-dem/
+
+The following photographs have been cropped, perspective-corrected, masked,
+color-adjusted and/or resampled for the scene. The resulting material images
+and cutouts carry the licenses indicated below. Source keys correspond to
+the filenames used in the offline material builders.
+
+CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/
+
+t127 · mosaic.webp · ZarlokX, Tour Azadi, Téhéran (3)
+https://commons.wikimedia.org/wiki/File:Tour_Azadi,_Téhéran_(3).jpg
+t125 · visitor.webp · ZarlokX, Tour Azadi, Téhéran (1)
+https://commons.wikimedia.org/wiki/File:Tour_Azadi,_Téhéran_(1).jpg
+t30 · cedar.webp · Ghazale saeidi, Azadi tower-2022
+https://commons.wikimedia.org/wiki/File:Azadi_tower-2022.jpg
+t7 · friends.webp and visitors.webp · Mojde fr, "Azadi(Shahyad)" tower full view
+https://commons.wikimedia.org/wiki/File:%22Azadi(Shahyad)%22_tower_full_view.jpg
+o5 · metro.webp, metro-logo.webp, hall.webp · Kasir, Meydan-e Azadi Metro Station 1
+https://commons.wikimedia.org/wiki/File:Meydan-e_Azadi_Metro_Station_1.jpg
+
+CC BY 2.0 · https://creativecommons.org/licenses/by/2.0/
+
+m21 · office.webp, tileglass.webp · Ninara, Enghelab Square, Tehran
+https://commons.wikimedia.org/wiki/File:Enghelab_Square,_Tehran_(42453575204).jpg
+m25 · balcony.webp · Ninara, Shahr-e Tamasha Cinema (Tehran)
+https://commons.wikimedia.org/wiki/File:Shahr-e_Tamasha_Cinema_(Tehran).jpg
+d135 · shopper.webp · Kamyar Adl, Juice Shop
+https://commons.wikimedia.org/wiki/File:Juice_Shop_(22062293098).jpg
+
+displays.webp is an atlas of separate cropped photographs. The individual
+tiles are credited in reading order, numbered from zero:
+0–1 · d98 · Ninara, Fruit shop in Tehran, Iran · CC BY 2.0
+https://commons.wikimedia.org/wiki/File:Fruit_shop_in_Tehran,_Iran_(41304296060).jpg
+2–3 · d114, d118 · Masod Shahrestani, Household appliances store in Tehran · CC BY 4.0
+https://commons.wikimedia.org/wiki/File:Household_appliances_store_in_tehran_6.jpg
+https://commons.wikimedia.org/wiki/File:Household_appliances_store_in_tehran.jpg
+4–5 · d135 · Kamyar Adl, Juice Shop · CC BY 2.0 (above)
+6–7 · d27 · kamshots, Molavi street Tehran by Kamyar Adl · CC BY 2.0
+https://commons.wikimedia.org/wiki/File:2007_Molavi_street_Tehran_by_Kamyar_Adl_461570293.jpg
+8–9 · d133 · Bkp2001ir, Janboekbatan · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Janboekbatan.jpg
+10–11 · d23 · Mostafa Tehrani, Shapour neighborhood · CC BY 4.0
+https://commons.wikimedia.org/wiki/File:1399020813102939020241554_محله_شاپور.jpg
+12–13 · d145 · M. PINARCI, Luke Warm Day · CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Luke_Warm_Day_-_panoramio.jpg
+14 · o5 · Kasir, Meydan-e Azadi Metro Station 1 · CC BY-SA 4.0 (above)
+15 · m25 · Ninara, Shahr-e Tamasha Cinema · CC BY 2.0 (above)
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Poly Haven CC0 materials · https://polyhaven.com
+Concrete Pavement 02 (paving and normal): Charlotte Baglioni
+Asphalt 02, Grey Plaster and Herringbone Pavement 03: Rob Tuytel
+Painted Metal Shutter: Dario Barresi, Rico Cilliers and Charlotte Baglioni
+Rough Concrete: Dimitrios Savva
+Kloofendal 48d Partly Cloudy Pure Sky: Greg Zaal and Jarod Guest
+
+Pedestrians: Reallusion iClone, Google 3D Warehouse male02 and female02
+via the Three.js OBJ examples. The meshes and atlases have been adapted
+for use in this scene: rest poses, clothing, scarf, rigging and animation.
+https://github.com/mrdoob/three.js/tree/dev/examples/models/obj/male02
+https://github.com/mrdoob/three.js/tree/dev/examples/models/obj/female02
+https://3dwarehouse.sketchup.com/user.html?id=0122725873552223594220183
+https://3dwarehouse.sketchup.com/model/2c6fd128fca34052adc5f5b98d513da1
+
+Iranian traffic models, number plates, signage, and store interiors are
+illustrative reconstructions. The plate numbers are synthetic. Vehicle
+photographs were consulted as visual references only.
+
+Oak, ash and pine branch sprays and bark maps: adapted from ez-tree 1.1.0.
+https://github.com/dgreenheck/ez-tree
+
+MIT License
+
+Copyright (c) 2024 Daniel Greenheck
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Building forms and blossom geometry are reconstructions. The shops use
+regional reference materials. Photographic details do not imply that the
+depicted individuals or interiors are associated with any particular shop.

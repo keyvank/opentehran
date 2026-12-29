@@ -1,0 +1,8 @@
+/target/
+*.pbf
+*.cache
+*.hgt.gz
+__pycache__/
+.env
+/world.json*
+node_modules/

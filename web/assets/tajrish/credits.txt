@@ -1,0 +1,57 @@
+OpenTehran — Tajrish, Tehran
+
+The local texture builder tools/tajrish_materials.py extracts details from
+these Wikimedia Commons photographs. Crops are rectified, resized, sharpened
+and combined into an atlas. The source keys match the builder's samples.
+Original licenses apply to the respective photographs and crops.
+
+relief.webp — perspective-corrected and contrast adjusted. CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+a13 · GTVM92 · https://commons.wikimedia.org/wiki/File:Tajrish_square_6411.jpg
+b41 · Arian Ar · https://commons.wikimedia.org/wiki/File:Tajrish_Bazaar_entrance.JPG
+The b41 entrance tile crop in bazaar.webp is also licensed under CC BY-SA 4.0.
+
+bazaar.webp · CC BY 2.0 https://creativecommons.org/licenses/by/2.0/
+a4 · Kamyar Adl · https://commons.wikimedia.org/wiki/File:Alborz_Mountains_-_Tajrish_-_Tehran_(26310535030).jpg
+
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+b7 · Nasser-sadeghi · https://commons.wikimedia.org/wiki/File:Bazar-tajrish-voroodi-gharb.jpg
+
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Hamid Vakili / Mehr News Agency
+b21 https://commons.wikimedia.org/wiki/File:Tajrish_Bazaar_2019-12-21_04.jpg
+b24 https://commons.wikimedia.org/wiki/File:Tajrish_Bazaar_2019-12-21_07.jpg
+b29 https://commons.wikimedia.org/wiki/File:Tajrish_Bazaar_2019-12-21_12.jpg
+Hossein Sazegar / YPHC
+b34 https://commons.wikimedia.org/wiki/File:Tajrish_Bazaar_52796_05.jpg
+b36 https://commons.wikimedia.org/wiki/File:Tajrish_Bazaar_52796_07.jpg
+b37 https://commons.wikimedia.org/wiki/File:Tajrish_Bazaar_52796_08.jpg
+Majid Asgaripoor / Mehr News Agency
+b51 https://commons.wikimedia.org/wiki/File:Tajrish_bazaar_in_Ramadan_2020-04-28_10.jpg
+b57 https://commons.wikimedia.org/wiki/File:Tajrish_bazaar_in_Ramadan_2020-04-28_16.jpg
+Naser Jafari / Tasnim News Agency
+b67 https://commons.wikimedia.org/wiki/File:Tajrish_Bazaar2021-04-13_15.jpg
+b75 https://commons.wikimedia.org/wiki/File:Tajrish_Bazaar2021-04-13_22.jpg
+b81 https://commons.wikimedia.org/wiki/File:Tajrish_Bazaar2021-04-13_6.jpg
+Mehdi Khanlari / Fars News Agency
+b86 https://commons.wikimedia.org/wiki/File:Tajrish_Traditional_Bazaar_2019-12-21_01.jpg
+b89 https://commons.wikimedia.org/wiki/File:Tajrish_Traditional_Bazaar_2019-12-21_04.jpg
+b90 https://commons.wikimedia.org/wiki/File:Tajrish_Traditional_Bazaar_2019-12-21_05.jpg
+b92 https://commons.wikimedia.org/wiki/File:Tajrish_Traditional_Bazaar_2019-12-21_07.jpg
+b93 https://commons.wikimedia.org/wiki/File:Tajrish_Traditional_Bazaar_2019-12-21_08.jpg
+b95 https://commons.wikimedia.org/wiki/File:Tajrish_Traditional_Bazaar_2019-12-21_10.jpg
+
+b97 · Mani1~commonswiki (attributed), public domain
+https://commons.wikimedia.org/wiki/File:Tajrishbazar.JPG
+
+Poly Haven · CC0 https://polyhaven.com/license
+Diffuse, normal and roughness maps converted to WebP and resized.
+brick · Matterfield, Rob Tuytel https://polyhaven.com/a/brick_wall_09
+flagstone · Rob Tuytel https://polyhaven.com/a/floor_tiles_08
+wood · Amal Kumar https://polyhaven.com/a/dark_wooden_planks
+ribs · Sergej Majboroda, Jenelle van Heerden https://polyhaven.com/a/corrugated_iron_02
+pavers · Charlotte Baglioni https://polyhaven.com/a/cobblestone_pavement
+slab · Rob Tuytel https://polyhaven.com/a/large_floor_tiles_02
+
+Mapped street and passage data © OpenStreetMap contributors (ODbL).
+https://www.openstreetmap.org/copyright

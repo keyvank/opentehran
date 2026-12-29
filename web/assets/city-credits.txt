@@ -1,0 +1,154 @@
+OpenTehran — local data and reference register
+
+The rail and expressway JSON databases are derived from © OpenStreetMap
+contributors, ODbL 1.0, Iran extract via Geofabrik. The same attribution
+applies to mapped locations, lane and landmark outlines used for reference.
+https://www.openstreetmap.org/copyright
+https://download.geofabrik.de/asia/iran.html
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Milad Tower: mapped centre, base, tower head and pool outlines from
+OpenStreetMap. Procedural shaft, glazing, latticework, mast and lighting.
+Lobby, elevator, observation gallery and landscaping are interpretations.
+Visual references and principal dimensions (photographs not redistributed):
+https://commons.wikimedia.org/wiki/Category:Milad_Tower
+https://commons.wikimedia.org/wiki/Category:Head_of_Milad_Tower
+https://commons.wikimedia.org/wiki/Category:Base_of_Milad_Tower
+https://en.wikipedia.org/wiki/Milad_Tower
+milad-ground.webp contains modified Copernicus Sentinel data 2026 from
+the true-colour scene below. milad-view.bin simplifies the packaged
+building footprints and estimated heights for the panoramic view.
+Rebuild with tools/milad_view.py. The project homepage miniatures are
+AI-generated illustrations, not survey imagery. landing/milad.jpg is a
+render from the playable city. The street reflection maps in sky/ were
+captured in the same city using tools/street_probe.mjs. See azadi/credits.txt
+for underlying materials. Maps and neighbourhood source notes are also
+listed in docs/destinations/ in the project repository.
+
+Chitgar Lake: OpenStreetMap relation 8128152 and promenade 449131428,
+cycleways, waterfront shops and piers via Overpass, exported in chitgar.json.
+Ramp destinations use OpenStreetMap driving directions, the local street
+graph, signed destinations and the Hemmat reference set below.
+https://www.openstreetmap.org/relation/8128152
+https://www.openstreetmap.org/way/449131428
+
+Visual references for modeled scenery (photos not redistributed):
+https://commons.wikimedia.org/wiki/Category:Chitgar_Lake
+https://commons.wikimedia.org/wiki/File:Chitgar_Lake_20190324_10.jpg
+https://commons.wikimedia.org/wiki/File:Tehran,_Iran_(53878970646).jpg
+https://commons.wikimedia.org/wiki/File:Chitgar_Lake,_Tehran_(53883375269).jpg
+https://commons.wikimedia.org/wiki/Category:Ashrafi_Esfahani_Expressway
+https://commons.wikimedia.org/wiki/File:BRT_in_Tehran,_Iran_II.jpg
+https://commons.wikimedia.org/wiki/File:Ashrafi-Esfahani_Exp._2023_03.jpg
+https://commons.wikimedia.org/wiki/File:بهره_برداری_از_تقاطع_غیرهمسطح_بزرگراه_همت_و_اشرفی_اصفهانی_-_شایان_محرابی_-_۱_تیر_۱۴۰۴_(07).jpg
+https://commons.wikimedia.org/wiki/Category:Squares_in_Tehran
+https://commons.wikimedia.org/wiki/Category:Hasan_Abad_Square
+https://commons.wikimedia.org/wiki/Category:Enqelab_Square_(Tehran)
+https://commons.wikimedia.org/wiki/Category:Ferdowsi_Square_(Tehran)
+https://commons.wikimedia.org/wiki/Category:Hor_Square_(Tehran)
+https://commons.wikimedia.org/wiki/Category:Qazvin_Square_(Tehran)
+
+Citywide building footprints: Microsoft Global ML Building Footprints,
+Iran quadkeys 123003002 and 123003003, 12 November 2026 distribution
+(CDLA Permissive 2.0, see CDLA-Permissive-2.0.txt). Gaps supplemented
+from Microsoft Planetary Computer, 25 April 2023 snapshot (ODbL 1.0).
+Projected, clipped, deduplicated and combined with OpenStreetMap.
+https://github.com/microsoft/GlobalMLBuildingFootprints
+https://planetarycomputer.microsoft.com/dataset/ms-buildings
+
+Roof and masonry palette: contains modified Copernicus Sentinel data
+2026. Sentinel-2B L2A, 10 July 2026, tile 39SWV, 10 m true colour.
+S2B_MSIL2A_20260710T071619_N0512_R006_T39SWV_20260710T094357.SAFE
+Reprojected and sampled over the map footprints by tools/roof_tones.py.
+https://registry.opendata.aws/sentinel-2-l2a-cogs/
+https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/39/S/WV/2026/7/S2B_39SWV_20260710_0_L2A/TCI.tif
+
+Street-level references (visual study). Gate and brick patterns, drainage
+channels, street trees, painted kerbs, utility lines, fencing and curbside
+parking are interpretations. The rendered window, balcony, shop, plaster,
+paving and asphalt textures reuse the licensed materials in azadi/credits.txt.
+https://commons.wikimedia.org/wiki/File:2011_Darvishha_street_Molavi_Tehran_6005680620_by_Kamyar_Adl.jpg
+https://commons.wikimedia.org/wiki/File:Gheytarieh1399042815294345820793684.jpg
+https://commons.wikimedia.org/wiki/File:کوچه_صرافی_زنجانی_-_panoramio.jpg
+https://commons.wikimedia.org/wiki/File:کوچه_پریچهر_-_panoramio.jpg
+https://commons.wikimedia.org/wiki/File:خیابان_شانزدهم.JPG
+https://commons.wikimedia.org/wiki/File:3725624_سکوت_خیابان_های_تهران_در_اولین_روز_بهار.jpg
+https://commons.wikimedia.org/wiki/File:An_Old_Vila_inTehranpars_-_panoramio.jpg
+
+Height estimates: German Aerospace Center (DLR), World Settlement
+Footprint 3D v02 Building Height, CC BY 4.0. Tehran subset, interpolated
+and rounded from local averages. Esch et al. (2022), World Settlement
+Footprint 3D – A first three-dimensional survey of the global building stock.
+https://doi.org/10.1016/j.rse.2021.112877
+https://download.geoservice.dlr.de/WSF3D/files/READMEs/README_BuildingHeight.txt
+https://creativecommons.org/licenses/by/4.0/
+
+Metro: route relation IDs in tools/metro.py
+1 19967673; 2 2431321; 3 5366249; 4 443307; 5 7735261; 6 5697303;
+7 7429356; Imam Khomeini Airport branch 6151834; Mehrabad branch 7683584.
+See https://www.openstreetmap.org/relation/443307 for example.
+Stops are service members, not intersections inferred from track crossings.
+https://en.wikipedia.org/wiki/List_of_Tehran_Metro_stations
+https://en.wikipedia.org/wiki/Tehran_Metro
+
+Bundled sky panoramas: Poly Haven, Greg Zaal and Jarod Guest, CC0.
+Converted from the tonemapped JPGs to WebP; night also color graded.
+sky/day.webp    https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky
+sky/sunset.webp https://polyhaven.com/a/qwantani_sunset_puresky
+sky/night.webp  https://polyhaven.com/a/qwantani_night_puresky
+https://polyhaven.com/license
+Existing Azadi, materials and pedestrian sources: azadi/credits.txt
+
+Universities and Velenjak: campus-survey.js and velenjak.json are derived
+databases under ODbL 1.0, © OpenStreetMap contributors via Geofabrik.
+See tools/campuses.py and tools/velenjak.py for the original way IDs.
+University signs and facade details: universities/credits.txt lists the
+individual image sources, authors, transformations and licenses.
+See docs/universities/README.md and docs/velenjak/README.md for the
+architectural references and matching browser views.
+https://commons.wikimedia.org/wiki/Category:University_of_Tehran
+https://commons.wikimedia.org/wiki/Category:Amirkabir_University_of_Technology
+https://commons.wikimedia.org/wiki/Category:Sharif_University_of_Technology
+https://commons.wikimedia.org/wiki/Category:Shahid_Beheshti_University
+https://commons.wikimedia.org/wiki/Category:Velenjak
+
+Saadat Abad: saadat.json is a derived database under ODbL 1.0, © OpenStreetMap
+contributors via Geofabrik. The Kaj and Farhang islands are ways 498496208
+and 451707242. Regional materials reuse azadi/credits.txt. Visual references
+for independently modelled details include Sajjad Naseri, Tasnim News Agency,
+28 April 2018. See docs/saadat/README.md for individual views and sources.
+https://commons.wikimedia.org/wiki/Category:Sa%27adat_Abad
+https://www.tasnimnews.ir/fa/news/1397/02/08/1711590
+
+Tarasht: tarasht.json is a derived database under ODbL 1.0, © OpenStreetMap
+contributors via Geofabrik. OSM 1108121954 includes the tower's height and
+outline. See docs/tarasht/README.md for the way list and photographic review.
+The Sharif references were used to model geometry, not bundled as textures.
+https://techpark.sharif.ir/tarasht/
+https://techpark.sharif.ir/tech-complex/
+https://techpark.sharif.ir/wp-content/uploads/2021/09/Tarasht-tower.pdf
+https://commons.wikimedia.org/wiki/Category:Tarasht
+https://commons.wikimedia.org/wiki/Category:Sharif_University_of_Technology
+Regional façade materials reused under the original credits in azadi/credits.txt.
+
+See tajrish/credits.txt for the Tajrish square relief and bazaar textures.
+Additional visual references consulted for procedural geometry and details:
+https://commons.wikimedia.org/wiki/Category:Tunnels_in_Tehran
+https://commons.wikimedia.org/wiki/Category:Tohid_Tunnel
+https://commons.wikimedia.org/wiki/Category:Sadr_Expressway
+https://commons.wikimedia.org/wiki/Category:Modarres_Expressway
+https://commons.wikimedia.org/wiki/Category:Hakim_Expressway
+https://commons.wikimedia.org/wiki/Category:Meydan-e_Azadi_Metro_Station
+https://commons.wikimedia.org/wiki/Category:Tajrish_Metro_Station
+https://commons.wikimedia.org/wiki/Category:Tajrish_Square
+https://commons.wikimedia.org/wiki/Category:Tajrish_Bazaar
+https://commons.wikimedia.org/wiki/Category:Golestan_Palace
+https://commons.wikimedia.org/wiki/Category:National_Museum_of_Iran
+https://commons.wikimedia.org/wiki/Category:Opal_Shopping_Center
+https://commons.wikimedia.org/wiki/Category:Kourosh_Mall
+https://commons.wikimedia.org/wiki/Category:Iran_Mall
+https://palladiummall.com/
+
+Exterior, interior, street furniture and lighting models are interpretations.
+Street access is limited to the packaged extract. Frequencies, journey times,
+storefronts, circulation and platform layouts are simulated.

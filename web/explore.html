@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#16171c" />
+    <title>OpenTehran — Explore the city</title>
+    <link rel="icon" href="/assets/azadi.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/game.css" />
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="modulepreload" href="/vendor/three.module.min.js" />
+    <link rel="modulepreload" href="/vendor/three.core.min.js" />
+  </head>
+  <body>
+    <div id="game">
+      <canvas id="world" aria-label="Explore Tehran by car or on foot"></canvas>
+      <div class="gameShade"></div>
+      <div class="gameTop">
+        <a class="brand" href="/" aria-label="OpenTehran home"><img src="/assets/azadi.svg" width="43" alt="" />OPEN<span>TEHRAN</span></a>
+        <div class="row">
+          <button class="glass square" id="sky" title="Change time of day (N)">☀</button>
+          <button
+            class="glass square"
+            id="ride"
+            title="Tehran Metro (T)"
+            data-icon="train-front"
+          ></button>
+          <button class="glass square" id="sights" title="City guide (J)" data-icon="landmark"></button>
+          <button
+            class="glass square"
+            id="reset"
+            data-icon="rotate-ccw"
+            title="Return to Azadi Square (R)"
+          ></button>
+          <button class="glass square" id="camera" data-icon="camera" title="Change camera (C)"></button>
+          <button
+            class="glass square"
+            id="highways"
+            title="Drive Tehran highways and tunnels (B)"
+            aria-label="Drive Tehran highways and tunnels"
+          >
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M3 21 8 3m8 0 5 18M12 4v2m0 5v2m0 5v3" />
+            </svg>
+          </button>
+          <button class="glass square" id="gamehelp" data-icon="keyboard" title="Controls"></button>
+          <button
+            class="glass square"
+            id="visit"
+            title="Next Azadi neighborhood view (V)"
+            data-icon="compass"
+          ></button>
+          <button class="glass" id="gameMap"><i data-icon="map"></i>Map<kbd>M</kbd></button>
+        </div>
+      </div>
+      <div id="compass"><i></i><strong id="bearing"></strong><i></i><small id="degrees"></small></div>
+      <button id="radarButton" title="Open map">
+        <canvas id="radar" width="360" height="360"></canvas>
+        <span><i data-icon="map-pin"></i><b id="district">Azadi Square</b></span>
+        <small id="elevation"></small>
+      </button>
+      <div id="target" class="glass" hidden></div>
+      <section id="liftPanel" class="glass" hidden>
+        <strong id="liftTitle"></strong>
+        <span id="liftStatus"></span>
+        <progress id="liftProgress" max="280" value="0" aria-label="Elevator height" hidden></progress>
+        <button id="liftAction"></button>
+      </section>
+      <section id="railPanel" class="glass" hidden>
+        <strong id="railTitle"></strong>
+        <span id="railStatus"></span>
+        <div id="railButtons"></div>
+      </section>
+      <div id="keys">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><b id="action">Drive</b></span>
+        <span><kbd id="altkey">Space</kbd><b id="altact">Brake</b></span>
+        <span><i data-icon="mouse"></i><b>Look around</b></span>
+      </div>
+      <div id="meters">
+        <div id="speedometer">
+          <div><span id="gear">1</span><strong id="speed">000</strong> KM/H</div>
+          <div id="track"><span id="rev"></span></div>
+        </div>
+        <div class="carControls">
+          <button class="glass" id="garage" title="Next vehicle (G)">
+            <i data-icon="car-front"></i><span id="carName"></span><kbd>G</kbd>
+          </button>
+          <button id="switch" class="glass"></button>
+        </div>
+      </div>
+      <div id="pad">
+        <button data-key="a" data-icon="chevron-left" title="Turn left"></button>
+        <button data-key="d" data-icon="chevron-right" title="Turn right"></button>
+        <button data-key="s" data-icon="chevron-down" title="Reverse"></button>
+        <button data-key="w" data-icon="chevron-up" title="Forward"></button>
+      </div>
+    </div>
+    <main id="map" aria-label="Interactive Tehran map" tabindex="0">
+      <canvas id="city"></canvas>
+      <canvas id="overlay"></canvas>
+      <div id="markers"></div>
+      <div id="pointer">
+        <svg viewBox="0 0 38 40">
+          <path
+            d="M19 3 34 35 19 29 4 35Z"
+            fill="#fff"
+            stroke="#181723"
+            stroke-width="2.6"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <button id="pin" aria-label="Show destination" hidden>
+        <svg viewBox="0 0 48 56" width="48" height="56">
+          <path
+            d="M24 54C20 49 4 33 4 22a20 20 0 1 1 40 0c0 11-16 27-20 32Z"
+            fill="#9651ff"
+            stroke="white"
+            stroke-width="2.8"
+          />
+          <circle cx="24" cy="22" r="7.5" fill="white" />
+        </svg>
+        <span></span>
+      </button>
+    </main>
+    <div class="vignette"></div>
+    <header>
+      <button class="brand" id="home" title="Show all of Tehran" aria-label="Show all of Tehran">
+        <img src="/assets/azadi.svg" width="43" alt="" />OPEN<span>TEHRAN</span>
+      </button>
+      <div class="toolbar">
+        <button
+          id="return"
+          class="glass square"
+          data-icon="gamepad-2"
+          title="Back to world (M)"
+        ></button>
+        <div id="searchBox" class="glass">
+          <i data-icon="search"></i>
+          <input
+            id="query"
+            type="text"
+            dir="auto"
+            placeholder="Search Tehran"
+            aria-label="Search Tehran"
+            autocomplete="off"
+            maxlength="85"
+          />
+          <kbd>/</kbd>
+          <button id="clear" title="Close search" data-icon="x" hidden></button>
+          <div id="results" class="glass pop" hidden></div>
+        </div>
+        <button
+          class="glass square"
+          id="work"
+          title="Work heatmaps · Districts (H) / Grid (Shift+H)"
+          aria-label="District and grid heatmaps"
+          aria-pressed="false"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="icon"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          >
+            <path d="M4 20v-6m5 6V9m5 11V4m5 16V11" />
+          </svg>
+        </button>
+        <button class="glass square" id="layers" title="Map layers & legend" data-icon="layers"></button>
+        <button class="glass square" id="menu" title="Menu" data-icon="menu"></button>
+      </div>
+    </header>
+    <aside class="glass pop" id="panel" hidden></aside>
+    <div id="mapKey" class="glass" hidden>
+      <div id="heightKey" hidden>
+        <b>Elevation · m ASL</b>
+        <i></i>
+        <div><span>950</span><span>1,250</span><span>1,700</span><span>3,950</span></div>
+      </div>
+      <div id="bridgeKey" hidden>
+        <span style="--key: #ffcc61">Road</span><span style="--key: #65eac5">Foot & cycle</span>
+        <span style="--key: #f89aa8">Rail</span><span style="--key: #e3d5ff">Other</span>
+      </div>
+    </div>
+    <aside id="workPane" class="glass" hidden>
+      <strong>
+        <span id="workTitle">Work heatmaps</span>
+        <button id="exitWork" title="Close work map" data-icon="x"></button>
+      </strong>
+      <div id="workLayers" role="group" aria-label="Heatmap area">
+        <button id="districtLayer" aria-pressed="true" aria-keyshortcuts="H">Districts</button>
+        <button id="gridLayer" aria-pressed="false" aria-keyshortcuts="Shift+H">Grid · 256 × 256</button>
+      </div>
+      <select id="workMode" aria-label="Heatmap measure">
+        <option value="all">All completed places</option>
+        <option value="published">Published contributions</option>
+        <option value="built">Built-in scenery</option>
+        <option id="buildingMode" value="footprints" hidden>Building footprints</option>
+        <option id="progressMode" value="progress" hidden>Grid progress</option>
+        <option id="walkMode" value="walks" hidden>Automated walking checks</option>
+      </select>
+      <div id="workLegend">0<i></i><span id="workMax"></span></div>
+      <div id="workDetail"></div>
+      <div id="workList"></div>
+      <section id="gridPane" hidden>
+        <div id="gridSummary">
+          <span id="gridTotals" role="status"></span>
+          <button id="gridPeak" hidden>Top cell</button>
+        </div>
+        <div id="gridKey"></div>
+        <form id="gridForm">
+          <input
+            id="gridId"
+            aria-label="Grid ID"
+            placeholder="R128-C128"
+            spellcheck="false"
+            maxlength="16"
+            autocomplete="off"
+            enterkeyhint="search"
+          />
+          <button type="submit">Find cell</button>
+        </form>
+        <div class="gridActions">
+          <button id="gridCenter" title="Go to the centre of Tehran">Centre</button>
+          <button id="gridCity">Full grid</button>
+          <button id="gridNext" title="First unreviewed cell, starting at the centre">Next open</button>
+        </div>
+        <div id="gridDetail" aria-live="polite">
+          <div><b id="gridSelection"></b><span id="gridStatus"></span></div>
+          <span id="gridPlace"></span>
+          <small id="gridCounts"></small>
+        </div>
+        <div class="gridActions">
+          <button id="gridZoom">Focus cell</button>
+          <button id="gridVisit">Visit in 3D</button>
+        </div>
+      </section>
+    </aside>
+    <nav aria-label="Map controls" class="tools">
+      <button class="glass" id="north" title="Reset north">
+        <span>N</span>
+        <svg viewBox="0 0 24 32" width="21" height="26">
+          <path d="m12 0 8 17-8-3-8 3z" fill="#ff6374" />
+          <path d="m12 32 8-13-8-3-8 3z" fill="#f3f5ff" />
+        </svg>
+      </button>
+      <button class="glass" id="tilt" title="Tilt map">3D</button>
+      <div class="glass zoom">
+        <button id="plus" data-icon="plus" title="Zoom in"></button>
+        <button id="minus" data-icon="minus" title="Zoom out"></button>
+      </div>
+      <button class="glass" id="locate" data-icon="locate-fixed" title="Center on player"></button>
+    </nav>
+    <section id="card" class="glass" hidden aria-label="Waypoint">
+      <div class="photo">
+        <div class="photo-tools">
+          <div class="badge"><i data-icon="map-pin"></i> Waypoint</div>
+          <div class="row">
+            <button id="save" class="round" data-icon="bookmark" title="Save place"></button>
+            <button id="close" class="round" data-icon="x" title="Clear waypoint"></button>
+          </div>
+        </div>
+        <button id="destination" title="Fit route to map">
+          <bdi id="title"></bdi><small id="subtitle"></small>
+        </button>
+      </div>
+      <div class="card-content">
+        <div class="summary">
+          <div class="row" id="stats" aria-live="polite"></div>
+          <div id="mode">
+            <button data-icon="car-front" title="Driving route" class="on" id="drive"></button>
+            <button title="Walking route" id="walk">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="14" cy="4" r="1.5" fill="currentColor" />
+                <path d="m6 13 1-4 5-2 4 5 3 1M12 7l-2 7 4 3 1 5m-6-5-4 5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button class="primary" id="start"><i data-icon="navigation"></i>Start navigation</button>
+        <button id="fast">Fast travel here</button>
+      </div>
+    </section>
+    <div class="glass" id="guidance" hidden></div>
+    <div class="glass" id="trip" hidden></div>
+    <div id="popup" class="glass" hidden></div>
+    <div id="toast" class="glass" role="status" hidden></div>
+    <div class="hints">
+      <span><i data-icon="move"></i>Pan</span>
+      <span><i data-icon="mouse"></i>Zoom</span>
+      <span><i data-icon="mouse-pointer-2"></i>Set waypoint</span>
+      <button id="shortcuts"><i data-icon="keyboard"></i>Controls</button>
+    </div>
+    <footer>
+      <div id="scale"></div>
+      <div>
+        <a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/copyright"
+          >© OpenStreetMap contributors</a
+        ><button id="credits" data-icon="info" title="Map credits"></button>
+      </div>
+    </footer>
+    <dialog id="dialog" class="glass"></dialog>
+    <div id="splash"><img src="/assets/azadi.svg" width="60" alt="" /><span>Loading Tehran…</span></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
