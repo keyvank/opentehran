@@ -1,0 +1,8 @@
+export const venue = {
+  name: 'Jafari Trading',
+  fa: 'بازرگانی جعفری',
+  photos: [],
+  observed: '',
+  estimated:
+    'Roster e76 is Jafari Trading (بازرگانی جعفری), a shop tagged OSM node 10597139761 at 35.701359, 51.437812 on alley پرنیان near Pol-e Chubi, Baharestan/District 12, Tehran (shop=mall, Mo-Su 09:00-19:00, phone +982177605652); the node has no image, website or address tags, and reverse geocoding confirms only the alley and district. Balad’s exact-name search returns no listing at this pin: results are a Zargandeh rug store at 021-22632387, a Chahardangeh furniture store, a Shahrak-e Emam Khomeini trading company, a Gomrok auto-parts shop, and building-material suppliers in Varamin/Pakdasht/Qarchak, all different branches/addresses. Balad searches for چوب فروشی جعفری and the phone returned nothing; Baharestan shopping-mall category pages and the CafeYab sitemap contain no entry for this shop. Google Maps exact-name, phone, coordinate and nearby searches show no place page or photos for this branch; a separate Google listing چوب فروشی جعفری (phone 021-77506242) sits about 14 m east on the same alley and is a different business, so it was not used. The nearby Google photo sphere at Pol-e Chubi is about 40 m away and shows only the bridge, not this shopfront. Web search engines were blocked/captcha or returned no relevant results, and no official site, directory gallery or architectural reference was found. Because no verified image of this exact branch’s frontage, interior or furnishings could be inspected, no geometry is drawn and only metadata is supplied.',
+};

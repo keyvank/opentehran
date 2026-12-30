@@ -6,8 +6,9 @@ let cloth;
 export function textiles() {
   if (cloth) return cloth;
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 1536;
+  canvas.width = canvas.height = 1152;
   const c = canvas.getContext('2d');
+  c.scale(.75, .75);
   let seed = 113;
   const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
   const fabric = '#c00000', lining = '#00ba00', shadow = '#00000066', glint = '#ff300033';
@@ -104,6 +105,7 @@ export function textiles() {
         ink(opening, lining);
         ink('M206 5Q256 150 306 5', shadow, 10);
         ink('M206 5Q256 142 306 5', '#00e100', 5);
+        c.globalAlpha = .28;
         for (let y = 233; y < 518; y += 38) fold(216, y, rand() - .5, 65, 17);
       } else if (tile === 2) {
         seam('M250 0V512 M263 0V512', 2);
@@ -165,15 +167,18 @@ export function textiles() {
     }
     c.restore();
   }
-  // Bake the weave once. No high-frequency noise evaluation in the shader.
-  const pixels = c.getImageData(0, 0, canvas.width, canvas.height);
-  const rgb = pixels.data;
-  for (let i = 0; i < rgb.length; i += 4) {
-    const grain = .9 + .2 * rand() + (i & 4 ? .032 : -.032);
-    rgb[i] *= grain;
-    rgb[i + 1] *= grain;
+  // Bake a repeating weave without reading the full canvas back from the GPU.
+  const swatch = document.createElement('canvas');
+  swatch.width = swatch.height = 128;
+  const brush = swatch.getContext('2d');
+  const grain = brush.createImageData(128, 128);
+  for (let i = 0; i < grain.data.length; i += 4) {
+    grain.data[i + 3] = rand() * 42 + (i & 4 ? 0 : 14);
   }
-  c.putImageData(pixels, 0, 0);
+  brush.putImageData(grain, 0, 0);
+  c.resetTransform();
+  c.fillStyle = c.createPattern(swatch, 'repeat');
+  c.fillRect(0, 0, canvas.width, canvas.height);
   cloth = new T.CanvasTexture(canvas);
   cloth.flipY = false;
   cloth.anisotropy = 2;

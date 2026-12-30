@@ -5,7 +5,7 @@ import * as T from './vendor/three.module.min.js';
 export const part = {
   shoe: 0, coat: 1, pants: 2, hair: 3, scarf: 4, face: 5, sleeve: 6, sole: 7,
   skin: 8, collar: 9, hood: 10, lapel: 11, pack: 12, strap: 13, pouch: 14,
-  sling: 15, crown: 16, tail: 17,
+  sling: 15, crown: 16, tail: 17, frames: 18, locks: 19, forearm: 20,
 };
 
 const { sin, cos, PI, abs } = Math;
@@ -86,7 +86,22 @@ function original(p, buf, side, female) {
   }
 }
 
+function glasses(p, female) {
+  const y = female ? 167.8 : 169.6, z = female ? 12 : 12.9;
+  for (const s of [-1, 1]) {
+    p.surface(part.frames, [1.035, .92], 18, (scale, u, v, a) => {
+      const x = 3.65 + 2.85 * square(sin(a)) * scale;
+      return [s * x, y + 1.94 * square(cos(a)) * scale, z + .7 - x * x * .044, .85 + .15 * cos(a)];
+    });
+    p.surface(part.frames, [[0, z + .94], [1, z + .72], [1.28, z + .58]], 1,
+      ([x, d], u) => [s * x, y + .81 - .4 * x + .24 * u, d]);
+    p.surface(part.frames, [[6.5, z - 1.14], [7, z - 1.5], [8, 6], [8.2, 1]], 1,
+      ([x, d], u) => [s * x, y + .38 * u, d]);
+  }
+}
+
 function head(p, female, far) {
+  if (!far) glasses(p, female);
   p.rings(part.skin, [[165, 5, 5, 0, 1, .6], [157, 5.9, 6.3, 0, 1, .74], [149, 7.7, 7, 0, 0, .54]], far ? 6 : 16);
   if (far) {
     p.rings(part.skin, [[178, 7, 7, 0, 2], [167, 8.5, 11, 0, 2], [159, 5, 6, 0, 4]], 8);
@@ -100,13 +115,23 @@ function head(p, female, far) {
     [164, 174, 7.9, 10.8, 1.4], [161, 174, 6.7, 9, 1.2],
   ];
   p.surface(part.crown, cap, far ? 8 : 36, ([y, line, rx, rz, z], u, v, a) => {
-    const front = T.MathUtils.smoothstep(-cos(a), -.5, .92);
+    const front = T.MathUtils.smoothstep(-cos(a), -.64, .79);
     const lock = .38 * sin(18 * a + v * 3) * sin(v * PI);
     const rise = front * (line - y + sin(4 * a) ** 2 * v);
     return [-(rx + lock) * sin(a), y + rise + lock,
       z - (rz + lock) * cos(a), .85 + lock * .24, .51 + .228 * u, .46 - .43 * v];
   });
   if (!female) return;
+
+  if (!far) {
+    p.surface(part.locks, [[170, 8, 9], [161, 9, 10.1], [154, 9.5, 11],
+      [148, 10.4, 12], [139, 11.6, 14.5], [129, 10, 15.7]], 24, ([y, rx, rz], u, v) => {
+        const a = 1.06 + u * (tau - 2.12);
+        const lock = .56 * sin(18 * a + 8 * v);
+        return [(rx + lock) * sin(a), y + v ** 3 * sin(a * 9) * 2.4, (rz + lock) * cos(a),
+          .93 + .25 * lock, .51 + .157 * u, .35 - .28 * v];
+      });
+  }
 
   // The hood has an open, rolled edge. Independent bias-cut pleats continue
   // around the neck so the same wrap can also be worn off the hair.
@@ -181,6 +206,8 @@ function limbs(p, side, hand, far) {
       return [s * x + (rx + f) * sin(a), y + f, z + (rz + f) * cos(a),
         .98 + f * .19 - .36 * Math.max(0, -s * sin(a)), u, (151 - y) / 63];
     }, 0, side);
+  p.rings(part.forearm, [[112, 3.9, 4.2, s * 24.3, -1.5, .76], [104, 3.6, 4, s * 25.6, -.6],
+    [97, 3.4, 4, s * 25.6, .7], [90, 2.8, 3.7, s * 25.4, 1.8]], far ? 5 : 10, 0, side);
   if (far) {
     p.rings(part.skin, [[91, 3, 4, s * 25, 2], [79, 3, 4, s * 24, 6], [72, 1, 3, s * 22, 7]], 5, 0, side);
   } else original(p, hand, side);
@@ -219,9 +246,9 @@ function bags(p, far) {
         [s * x + (u - .5) * 5, y, z + Math.sign(z) * (.65 * sin(PI * u) - s * (u - .5) * 1.5),
           (u === 0 || u === 1 ? .56 : 1) * (v < .4 ? .71 : 1)]);
     }
-    p.surface(part.sling, [[93, 18, 11], [105, 13, 12], [117, 6, 13.8], [130, -2, 15.7],
-      [142, -9, 13.3], [151, -14, 9], [153, -14, 0], [149, -14, -10], [133, -6, -15],
-      [118, 4, -14], [105, 13, -12], [97, 19, 0], [93, 18, 11]], 3,
+    p.surface(part.sling, [[93, 18, 11], [105, 13, 12], [117, 6, 13.8], [130, -2, 16.3],
+      [142, -9, 15.3], [150, -13, 10.1], [154, -14, 0], [149, -14, -10], [133, -6, -15],
+      [118, 4, -14], [105, 13, -12], [98, 18.5, -8], [97, 21, 0], [94, 20, 7], [93, 18, 11]], 3,
     ([y, x, z], u) => [x + (u - .5) * 4.2, y + (u - .5) * 2, z, u === 0 || u === 1 ? .64 : 1]);
   }
   const pack = [[151, .2, .1], [149, 10, 6], [143, 14.6, 8], [132, 15.6, 8],

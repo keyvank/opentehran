@@ -4,6 +4,7 @@ import { places, kinds } from './places.js';
 import { Explore } from './explore.js';
 import { guide } from './sights.js';
 import { regions } from './destinations/regions.js';
+import { branchPlace } from './venues/index.js';
 import { miladPlaces } from './milad-plan.js';
 import { WorkMap } from './work-map.js';
 import { loadAtlas } from './cell-atlas.js';
@@ -363,7 +364,7 @@ function controls() {
     ['Look around', 'Drag'],
     ['Brake · sprint', 'Space · Shift'],
     ['Strafe on foot', 'Q / E'],
-    ['Change camera', 'C'],
+    ['Change camera · driver’s seat in Pride, Samand and 206', 'C'],
     ['Reset to Azadi Square', 'R'],
     ['City map', 'M · Esc'],
   ];
@@ -731,6 +732,7 @@ async function init() {
   await Promise.all([loadTransit(), loadAtlas(), loadRoofTones()]);
   const destination = location.hash.slice(1);
   const region = regions.find(r => r.id === destination);
+  const arrival = branchPlace(destination) ?? region?.plan.places[0];
   let mapLoaded;
   v.scale = Math.max(9150 / v.h, 12400 / v.w);
   v.x = 340;
@@ -785,7 +787,7 @@ async function init() {
     $('return').hidden = $('fast').hidden = true;
     await Promise.all([city.load(), loadTerrain(), loadBridges()]);
     if (destination !== 'map' && destination !== 'tasks')
-      await select(region?.plan.places[0] ?? places[0], mobile());
+      await select(arrival ?? places[0], mobile());
     toast('WebGL 2 is unavailable. Showing the city map.');
   }
   if (destination === 'tasks' || destination === 'map') {
@@ -797,8 +799,13 @@ async function init() {
     await game.jump(point(entrance));
   } else if (game && destination === 'discover') {
     guide(game, 'New places');
-  } else if (game && region) {
-    await game.jump(point(region.plan.places[0]));
+  } else if (game && destination === 'venues') {
+    guide(game, 'Venues');
+  } else if (game && (destination === 'malls' || /^(M\d{3}|study-[isne]\d\d)$/.test(destination))) {
+    const { showMall } = await import('./mall-sections/viewer.js');
+    await showMall(game,destination);
+  } else if (game && arrival) {
+    await game.jump(point(arrival));
   }
   refresh();
   requestAnimationFrame(() => ($('splash').hidden = true));

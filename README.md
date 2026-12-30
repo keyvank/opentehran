@@ -4,6 +4,8 @@ OpenTehran is a collaborative effort to build a 3D open-world model of the entir
 
 See [TASKS.md](TASKS.md) for 1,000 visual improvements to the 3D world, starting with Tajrish Bazaar and the surrounding streets. Each checkbox has a four-digit ID you can reference on the shared board.
 
+[FUTURE.md](FUTURE.md) lists 1,000 independently assignable tasks, including ten architectural studies for each of twenty Tehran shopping centres. Use the `F` prefix on the shared board.
+
 [GRID.md](GRID.md) tracks all 65,536 map cells in clockwise rings from central Tehran. [View the heatmap, street captures and walking checks](docs/grid/README.md).
 
 ```sh
@@ -25,7 +27,7 @@ Run from this directory so Rust can find `web/` and `data/`. Use a browser with 
 | Brake / sprint on foot | Space / Shift |
 | Strafe on foot | Q / E |
 | Look around | Drag |
-| Switch chase, high, and hood cameras | C |
+| Cycle chase, driver (Pride, 206, Samand), high and hood cameras | C |
 | Return to Azadi Square | R |
 | Cycle Azadi neighborhood viewpoints | V or compass button |
 | Cycle highway, bridge and tunnel drives | B or highway button |
@@ -55,6 +57,8 @@ The local network contains 145 stations on seven main lines, plus services **1A*
 
 **New places.** Press **J → New places**, or choose an area next to the search box. You can search in Persian or English and select the train icon for metro directions. [How to add an area](docs/destinations/README.md). Run `node tools/check_destinations.mjs` to check arrivals against the map and terrain.
 
+**3D photo studies.** Press **J → 3D venues** or **J → 3D malls** to open the independent architectural viewer. Each study records the observed architecture, estimates and public photo-source URLs in its own module under `web/venues/` or `web/mall-sections/`; the viewer supports drag/arrow rotation, zoom, day/night lighting, reset and direct links such as `#study-e01`, `#study-i01`, `#malls` and `#M001`. Photo-labelled models are reconstructions from verified source images, not surveyed floor plans; places without verified photos remain documented metadata gaps rather than invented geometry. The Valiasr and Enghelab segments add independent street-level detail passes to the mapped walks.
+
 **Squares.** **J → Squares** lists [67 Tehran squares in English and Persian](docs/city-guide/README.md#squares). Try the eight domes at Hasan Abad, the bronze relief at Enghelab, the equestrian monument at Hor, or the seven pools in Narmak. Alternate names such as توپخانه, Aryashahr and Haft Hoz also work.
 
 **Chitgar Lake.** **J → Chitgar** opens ten waterfront viewpoints. Walk the 4.76 km lakeside circuit, visit the east and west piers, and look back at the illuminated wheel from across the bay. **N** changes the sky and water reflections. [Lake and road screenshots](docs/city-guide/README.md).
@@ -79,7 +83,7 @@ You start on foot beside Azadi's reflecting pool. Press **F** to enter the car o
 
 From the initial view press **V twice** to face Azadi Market. Walk straight through the open door, explore the aisles and turn back toward the green **خروج · EXIT** sign. Shops load their fixtures as you approach. Floor plans, furnishings and pedestrian routes are illustrative. The pedestrian meshes use animated legs, arms and head turns. The tree layer builds tapered trunks, forks and wind-animated foliage and selects branch detail by distance.
 
-**G** cycles through a Saipa Pride 131, Peugeot 206, Peugeot 405 GLX taxi, IKCO Samand, Zamyad Z24 pickup and Ferrari 458 Italia. The first five are custom approximations built locally from body profiles. Azadi traffic follows the ring, the east and west approaches and the busway. The driving model and traffic are simplified.
+**G** cycles through the Saipa Pride 131, Peugeot 206, Peugeot 405 GLX taxi, IKCO Samand, Zamyad Z24 pickup, Ferrari 458 Italia, Paykan, Dena Plus, Quik R, Renault 5, Patrol and O 309 minibus. In the Pride, 206 and Samand press **C** from chase view for the driver's seat, working instruments and a live mirror. Drag to look around. The vehicles and driving model are approximations.
 
 **Map → Layers → Elevation** displays a color relief from the same 32 m grid used to ground roads, buildings and players. Elevations are approximate metres above sea level. The source is a surface model, filtered for isolated structures; the central terrace is locally leveled. **Highlight bridges** shows all 3,048 tagged ways in the snapshot, including 1,459 road, 1,351 pedestrian/cycle, 167 rail, 54 construction and 17 other features. A crossing may comprise several ways. Type `bridge 327418796` or `Tabiat Bridge` in search to visit an example. Deck elevations, supports and ramps are estimated using topography, widths and OSM layers. The dataset cannot establish unmapped crossings or exact clearances.
 

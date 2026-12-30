@@ -330,7 +330,7 @@ export async function district(scene, software) {
   const flowers = gardens(parent, maps);
   const roadFurniture = props(data, parent, blocks);
   const people = await pedestrians(parent, blocks.sites);
-  const pool = motorPool(maps, mats.plane.map);
+  const pool = motorPool();
   const vehicles = traffic(parent, data, pool, software);
   groundGroup(parent, ...AZADI, [
     mats.roadway,

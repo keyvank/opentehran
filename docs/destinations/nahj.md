@@ -1,0 +1,20 @@
+# Nahj al-Balagheh & Farahzad · نهج‌البلاغه و فرحزاد
+
+The `nahj` guide has 37 bilingual stops in western Tehran. Try these walks:
+
+* **Aseman Suspension Bridge** starts at the west ramp. Walk between the white portals, following the small changes of bearing along the timber deck. **Aseman Bridge · Pardisan Gate** starts from the other end. **Nahj al-Balagheh · Phase 2** looks up at the span from the west bank below. A separate lower footbridge leads to the east pools.
+* **Nahj al-Balagheh Park** faces down the planted terraces south of Hemmat. Go north-west for the footbridge over Hemmat, or descend towards the river and turn south towards the suspension bridge. Downstream are the amusement park, prayer hall, playground and Bidaki approach.
+* In **Phase 1**, start on **Nahj al-Balagheh Bridge**, cross east and turn north for the memorial, mosque, cafés and 6D cinema. South of this crossing the paths wind past Bilino and back towards Hemmat.
+* Further north, visit the skate ramps, Bagh-e Safa, the Punak footbridge and the shrine. **Farahzad Eco Park** is a separate upper-valley visit north of Niayesh. The landscape is interrupted at culverts, highways and the Abshar road crossing.
+
+## Sources and interpretation
+
+* [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), as packaged in OpenTehran. `data/search.gz` supplies local Persian and English names and POI positions. Street packets (`/api/scene/{u}/{v}?buildings=2`, `u=-16…-12`, `v=-26…-11` in the relevant strips), `web/assets/large-areas.json` and `web/assets/terrain.bin` supplied the paths, river, green areas, road and building clearances and 32 m terrain. Examples: [Aseman span](https://www.openstreetmap.org/way/616050820), [Phase 1 bridge](https://www.openstreetmap.org/way/402158403), [Punak](https://www.openstreetmap.org/way/1079205401), [Hemmat](https://www.openstreetmap.org/way/182547030).
+* `web/assets/bridges.json` provides all 13 crossing axes. `nahj-spans.js` follows the deck elevations and ramp subdivision in `web/bridges.js`. The animated water and banks use the same simplified channel edges as the pedestrian collision plan. The main and lower decks use the city's existing walk surfaces, so there is no regional `floor` offset.
+* [Persian park overview](https://fa.wikipedia.org/wiki/بوستان_نهج‌البلاغه) for the phase boundaries, stepped hillside walks, cycle paths, shelters and connection towards Pardisan. [Mashregh's photograph of the suspension bridge](https://www.mashreghnews.ir/news/873813/پلی-که-برای-تهرانی-ها-دوباره-پولی-شد) informed the pale portal towers, rail returns and reddish tread treatment. No imagery from the articles is included.
+
+The deck follows the local mapped length of about 280 m plus ramps; it reaches about 44 m above the game's filtered terrain. This differs from published figures of 285 m and 65 m. The existing city piers and approach grades remain. The Hemmat crossing here uses the mapped overpass; no below-road tunnel is excavated. Water follows the surface grid, including its local irregularities, rather than a hydraulic simulation. Curves, bank widths, seating, planting, wayfinding, ride types, architecture, café seating and lighting are original interpretations. Cafés and entrances have small setbacks from mapped pin positions to clear streets and adjacent buildings. The four replacement footprints are the mosque, prayer hall, shrine and cinema. Rides are scenery; interiors and business status are not surveyed.
+
+## Checks
+
+Node syntax checks covered all five modules. A local Three.js geometry check with the real terrain and bridge data and a stub canvas checked vertex/index validity, bounds, distance hiding and view placement. All 37 arrival positions and five metres ahead cleared the plan and retained building polygons. A 15 cm centreline traversal using `Overpasses.surface` crossed each of the 13 decks and returned to ground. Sampling the local road packet centrelines found no new vehicle blockers. These are geometric checks, not browser screenshots.

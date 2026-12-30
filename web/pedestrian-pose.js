@@ -32,7 +32,8 @@ const clothing = `
   float seed=person.w;
   vec3 p=position;
   bool hidden=false;
-  bool head=slot==${part.face}. || slot==${part.hair}. || slot==${part.crown}.;
+  bool rolled=style==2. && seed>.28;
+  bool head=slot==${part.face}. || slot==${part.hair}. || slot==${part.crown}. || slot==${part.frames}.;
   vec3 complexion=mix(vec3(.63,.48,.39),vec3(1.09,1.04,1.04),person.x);
   vec3 leather=seed<.52?vec3(.20,.086,.041):vec3(.033,.031,.034);
   dye=jacket.rgb;
@@ -49,17 +50,31 @@ const clothing = `
     float scalp=smoothstep(1.68,1.75,p.y)*(1.-smoothstep(.0,.08,p.z));
     p.xz*=1.-.24*scalp;
     p.y-=.016*smoothstep(1.76,1.81,p.y);
-  }else if(slot==${part.skin}.){
+  }else if(slot==${part.skin}. || slot==${part.forearm}.){
     dye=complexion*vec3(.71,.385,.24);
-  }else if(slot==${part.hair}. || slot==${part.crown}.){
+    hidden=slot==${part.forearm}. && !rolled;
+  }else if(slot==${part.frames}.){
+    hidden=fract(fit.y*17.+person.x*23.)>.22;
+    dye=seed>.6?vec3(.11,.062,.047):vec3(.027);
+    p.x*=.93+.14*person.y;
+  }else if(slot==${part.hair}. || slot==${part.crown}. || slot==${part.locks}.){
     textile=-1.;
     dye=mix(vec3(.05,.074,.089),vec3(.18,.22,.24),seed);
-    if(hair==3.) dye=vec3(.55,.88,1.18);
-    if(slot==${part.crown}.){
+    if(hair==3.) dye=vec3(.56,1.06,1.52);
+    if(slot==${part.locks}.){
+      hidden=wrap!=2. || hair==3.;
+      p.x+=.016*uv.y*sin(p.y*35.);
+      p.y+=(1.-smoothstep(1.32,1.69,p.y))*.048*seed;
+    }else if(slot==${part.crown}.){
       if(!female){
-        p.y+=smoothstep(1.74,1.83,p.y)*(hair==1.?.022:hair==2.?.01:0.);
-        p.x+=hair==1.?smoothstep(1.73,1.83,p.y)*.019:0.;
-        if(hair==3.)p.y+=.018*smoothstep(.03,.11,p.z);
+        p.y+=smoothstep(1.74,1.83,p.y)*(hair==1.?.012:hair==2.?.004:-.009);
+        p.x+=hair==1.?smoothstep(1.73,1.83,p.y)*.026:0.;
+        if(hair==3.)p.y+=.015*smoothstep(.03,.11,p.z);
+        p.x*=1.-.12*(1.-smoothstep(1.65,1.73,p.y));
+        p.z+=.027*(1.-smoothstep(1.62,1.68,p.y));
+      }else{
+        p.y-=smoothstep(1.69,1.82,p.y)*.014;
+        p.z-=.026*smoothstep(.045,.126,p.z);
       }
     }else if(female){
       float locks=1.-smoothstep(1.49,1.67,p.y);
@@ -91,7 +106,13 @@ const clothing = `
     if(style==3.)p.xz*=1.025+.016*sin(uv.y*67.);
   }else if(slot==${part.sleeve}.){
     textile=4.;
-    if(style==3.){
+    if(rolled){
+      float cuff=1.-smoothstep(.88,1.17,p.y);
+      p.y+=.159*cuff;
+      p.z-=.028*cuff;
+      p.x+=.22*cuff*(p.x-rig.z*.253);
+      dye*=1.+.41*cuff;
+    }else if(style==3.){
       textile=3.;
       vMapUv.x=.002+.19*uv.x;
       p.x+=rig.z*.008;
@@ -125,7 +146,7 @@ const clothing = `
     }
   }else if(slot==${part.collar}. || slot==${part.lapel}.){
     hidden=slot==${part.lapel}. && (female || style!=1. && style!=2.);
-    if(style!=3.)p.y-=.025;
+    if(style!=3.)p.y-=.017;
     if(slot==${part.collar}. && style==1.)dye=trim;
     if(style==2. && slot==${part.lapel}.){
       p.y+=.16*uv.y;
@@ -140,6 +161,11 @@ const clothing = `
   }
   dye*=rig.w;
   if(textile>=0.)vMapUv=(vec2(mod(textile,3.),floor(textile/3.))+.006+.988*vMapUv)/3.;
+  if(textile == -1.){
+    float row=floor(fract(fit.w*7.31+seed)*8.);
+    vMapUv.y=(7.-row+vMapUv.y)/8.;
+    dye=vec3(1.);
+  }
 `;
 
 // Supporting foot: local forward speed is the negative of root velocity.
@@ -169,8 +195,12 @@ const pose = `
       objectNormal.yz=roll*objectNormal.yz;
     }else{
       // Take the seam in underneath the coat, including on the raised leg.
-      float under=smoothstep(-.046,.048,p.y-(.84-fit.x+drop));
-      p.xz*=1.-under*.72;
+      float reachHem=clamp((.07+fit.x)/.41,0.,1.);
+      float seam=.84-fit.x+drop+.01+reachHem*abs(knee.y)*.12;
+      if(p.y>seam){
+        p.y=seam;
+        p.xz=vec2(.093*rig.y,reachHem*knee.y)+.79*vec2(position.x-.093*rig.y,position.z);
+      }
       vec2 axis=mix(knee,ankle-knee,smoothstep(.43,.58,fraction));
       objectNormal.yz=rotate2(atan(-axis.y,-axis.x))*objectNormal.yz;
     }
@@ -202,6 +232,7 @@ const pose = `
       objectNormal.yz=shoulder*elbow*objectNormal.yz;
       p.x-=side*.102*pocket*(1.-smoothstep(.82,1.16,p.y));
       p.x+=side*(.014+.015*walk)*(1.-smoothstep(.9,1.42,p.y));
+      p.x+=side*.008*sin(idle*.82+side)*(1.-walk)*(1.-smoothstep(.82,1.3,p.y));
       if(side>0. && bag==2.)p.x+=.025*(1.-smoothstep(.85,1.26,p.y));
     }
     float turn=torso*.078*swing*walk;
@@ -237,7 +268,7 @@ export function peopleMaterial(name, map) {
     ` + shader.fragmentShader.replace('#include <map_fragment>', `
       if(textile>=0.){
         vec3 weave=texture2D(cloth,vMapUv).rgb;
-        diffuseColor.rgb*=1.33*(weave.r*dye+weave.g*trim+weave.b*vec3(.79,.72,.59));
+        diffuseColor.rgb*=1.49*(weave.r*dye+weave.g*trim+weave.b*vec3(.79,.72,.59));
       }else{
         if(textile> -1.5){
           #include <map_fragment>

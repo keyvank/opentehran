@@ -1,13 +1,13 @@
-import { paint, dark, rubber, plastic, chrome, enamel, glass, stop } from './motor-pool.js';
+import { paint, dark, rubber, plastic, enamel, glass, stop } from './motor-pool.js';
 import { signs, mix, bow, corner, inset, rounded, gap } from './car-body-shapes.js';
 
 export function cabin(car) {
   const { b, W, H, detail, truck, pride, hatch, samand, width, taxi, cabin: [a, f, r, d],
     heights: [, front, rear], split, cut } = car;
   const roofW = W - (truck ? 0.091 : hatch ? 0.209 : pride ? 0.175 : 0.19);
-  const arch = truck ? 0.014 : hatch ? 0.079 : samand ? 0.06 : 0.042;
+  const arch = truck ? 0.014 : hatch ? 0.064 : samand ? 0.06 : pride ? 0.028 : 0.042;
   const roll = truck ? 0.032 : hatch ? 0.057 : 0.047;
-  const curve = truck ? 0.019 : hatch ? 0.117 : pride ? 0.049 : 0.071;
+  const curve = truck ? 0.019 : hatch ? 0.084 : pride ? 0.037 : 0.071;
   const frontZ = (v) => mix(a, f, v) - curve * bow(v);
   const rearZ = (v) => mix(d, r, v) + bow(v) * (truck ? 0.009 : curve * (hatch ? 1.14 : 0.92));
   // A rounded roof shoulder and a slightly bowed door glass, rather than a
@@ -78,24 +78,25 @@ export function cabin(car) {
         const t = mix(bottom, top, v);
         const inset = radius * (corner((1 - v) * 3.5) + 0.43 * corner(v * 6));
         const z = mix(left(t) + inset, right(t) - inset, s > 0 ? 1 - u : u);
-        return sidePoint(s, z, t, 0.005 + out);
+        return sidePoint(s, z, t, (detail ? 0.005 : 0.013) + out);
       };
       inset(b, sample, detail ? (fixed ? 3 : 6) : 2, rows, glass, 'window',
         detail && rubber, 0.006, fixed ? 0.076 : 0.019, 0.031);
     };
     const bPost = (v) => split + (hatch ? 0.096 : 0.044) * v;
-    const quarter = (v) => cut - (pride ? 0.341 : hatch ? 0.152 : 0.295) * v + (hatch || samand ? 0.062 : 0.016) * bow(v);
+    const quarter = (v) => cut - (pride ? 0.314 : hatch ? 0.123 : 0.295) * v + (hatch || samand ? 0.062 : 0.016) * bow(v);
     const hi = truck ? 0.881 : hatch ? 0.924 : 0.911;
     if (truck) {
       pane((t) => frontZ(t) + 0.068, (t) => rearZ(t) - 0.134, 0.037, hi, 0.053);
     } else {
       if (!pride)
-        b.patch(rubber, 1, rows, (u, v) => sidePoint(s, bPost(v) + (u - 0.5) * 0.115, hi * v, 0.008));
+        b.patch(rubber, 1, rows, (u, v) => sidePoint(s,
+          bPost(hi * v) + (u - 0.5) * (0.128 + 0.169 * v ** 8), hi * v, 0.008));
       pane((v) => frontZ(v) + 0.054, (v) => bPost(v) - (pride ? 0.029 : 0.051), 0.016, hi, hatch ? 0.088 : 0.038);
       pane((v) => bPost(v) + (pride ? 0.029 : 0.047), (v) => quarter(v) - 0.032,
         0.016, hi, hatch ? 0.107 : samand ? 0.079 : 0.032);
       if (pride)
-        pane((v) => quarter(v) + 0.009, (v) => rearZ(v) - 0.159, 0.014, 0.899, 0.022, true);
+        pane((v) => quarter(v) + 0.009, (v) => rearZ(v) - 0.116, 0.014, 0.899, 0.022, true);
       if (detail) {
         b.patch(gap, 1, rows, (u, v) => sidePoint(s, bPost(v) + 0.005 * u, v * 0.968, 0.012));
         b.patch(gap, 1, rows, (u, v) => sidePoint(s, quarter(v) + 0.005 * u, v * 0.96, 0.01));
@@ -130,7 +131,7 @@ export function cabin(car) {
   }
 }
 
-function mirror({ b, W, detail, truck, hatch }, s, z, y) {
+function mirror({ b, W, detail, truck }, s, z, y) {
   const x = W + 0.079, h = truck ? 0.131 : 0.066, w = truck ? 0.081 : 0.111;
   b.box(plastic, s * (W - 0.018), y - 0.039, z - 0.027, 0.157, 0.044, 0.072);
   if (!detail) {
@@ -139,13 +140,18 @@ function mirror({ b, W, detail, truck, hatch }, s, z, y) {
   }
   const surface = (dx, dy, out) => [s * (x + dx), y + dy + dx * 0.049, z + dx * 0.304 + out];
   const frame = rounded(surface, -w, w, -h, h, truck ? 0.037 : 0.048, 0.029);
-  inset(b, frame, 4, 6, chrome, undefined, plastic, 0.009, 0.055, 0.092);
-  const shell = (u, v, t) => {
-    const k = 0.49 * t ** 3;
-    return frame(mix(u, 1 - u, k), mix(v, 1 - v, k), -t * 0.123);
-  };
-  for (const side of [0, 1]) {
-    b.patch(side && hatch ? paint : plastic, 4, 4, (u, t) => shell(u, side, t));
-    b.patch(plastic, 6, 4, (v, t) => shell(side, v, t));
-  }
+  inset(b, frame, 4, 6, [0xabb9c5, 0, 0.13, 0.27, 0], undefined, rubber, 0.009, 0.055, 0.092);
+  // Loft the whole perimeter as one skin to smooth the cap over all four
+  // corners. The open face remains flat, inside its rubber bead.
+  const loop = [];
+  for (let i = 0; i < 6; i++) loop.push([1, i / 6]);
+  for (let i = 0; i < 4; i++) loop.push([1 - i / 4, 1]);
+  for (let i = 0; i < 6; i++) loop.push([0, 1 - i / 6]);
+  for (let i = 0; i <= 4; i++) loop.push([i / 4, 0]);
+  b.patch(plastic, loop.length - 1, 5, (_, t, i) => {
+    const [u, v] = loop[i], k = Math.cos(t * Math.PI / 2);
+    const p = frame(u, v, 0), centre = surface(0, 0, 0.029);
+    return [mix(centre[0], p[0], k), mix(centre[1], p[1], k),
+      mix(centre[2], p[2], k) - 0.119 * Math.sin(t * Math.PI / 2)];
+  });
 }

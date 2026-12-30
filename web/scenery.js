@@ -11,6 +11,16 @@ import { coreBlocked, inCore } from './enghelab-plan.js';
 import { addSigns } from './cell-atlas.js';
 import { frontage, shopSigns } from './cells/frontages.js';
 import { house, streetMaterials } from './cells/street-houses.js';
+import { facade } from './cells/facade-atlas.js';
+import { districtStyle } from './cells/district-style.js';
+import { pavementMaterials } from './cells/asphalt.js';
+import { block as balconies } from './cells/balconies.js';
+import { block as rooftops } from './cells/rooftops.js';
+import { street as footways } from './cells/footways.js';
+import { street as crossings } from './cells/crossings.js';
+import { street as nightLanes } from './cells/night-lanes.js';
+import { street as alleyWalls } from './cells/alley-walls.js';
+import { street as vines } from './cells/vines.js';
 import { roadside } from './cells/roadside.js';
 import { verges } from './cells/verges.js';
 import { landscape } from './cells/landscape.js';
@@ -19,6 +29,7 @@ import { plazaLot, squareAt, squareBlocked } from './square-plan.js';
 import { lakeLot, lakeBlocked, inWater } from './chitgar-plan.js';
 import { miladLot, miladBlocked } from './milad-plan.js';
 import { regionalBlocked, regionalLot } from './destinations/regions.js';
+import { venueApproach } from './venues/index.js';
 
 export const AZADI = [-5606, 29];
 export const START = [-5679, 42.6];
@@ -82,53 +93,6 @@ export function lambert(color, map = null, opts = {}) {
   return new T.MeshLambertMaterial({ color, map, side: T.DoubleSide, ...opts });
 }
 
-function facade(style, base) {
-  return graphic(512, 512, (c) => {
-    c.fillStyle = ['#d2c2a8', '#a69b90', '#c3956a', '#8e9da2'][style];
-    c.fillRect(0, 0, 512, 512);
-    c.globalCompositeOperation = 'multiply';
-    c.globalAlpha = 0.48;
-    c.drawImage(base, 0, 0, 512, 512);
-    c.globalAlpha = 1;
-    c.globalCompositeOperation = 'source-over';
-    for (let i = 0; i < 512; i += 16) {
-      c.fillStyle = '#422f2820';
-      c.fillRect(0, i, 512, 1);
-      c.fillRect(i * 4, 0, 1, 512);
-    }
-    for (let y = 0; y < 512; y += 128) {
-      for (let x = 0; x < 512; x += 128) {
-        const w = [86, 100, 66, 120][style],
-          l = x + (128 - w) / 2;
-        c.fillStyle = '#eddfc9';
-        c.fillRect(l - 4, y + 12, w + 8, 81);
-        c.fillStyle = '#191e22';
-        c.fillRect(l, y + 15, w, 75);
-        const grad = c.createLinearGradient(0, y + 23, 0, y + 92);
-        grad.addColorStop(0, Math.random() > 0.35 ? '#344551' : '#918577');
-        grad.addColorStop(0.8, '#65757a');
-        grad.addColorStop(1, '#152531');
-        c.fillStyle = grad;
-        c.fillRect(l + 4, y + 24, w - 7, 63);
-        c.fillStyle = '#d2c4ac';
-        c.fillRect(x + 63, y + 15, 4, 75);
-        c.fillRect(l, y + 36, w, 3);
-        c.fillStyle = '#15191da1';
-        c.fillRect(l - 4, y + 93, w + 8, 5);
-        if (style === 1 || style === 2) {
-          c.fillStyle = '#363831';
-          for (let j = 0; j < 20; j++) c.fillRect(x + 6 * j, y + 69, 2, 31);
-          c.fillRect(x, y + 68, 128, 3);
-          c.fillStyle = '#f0e2cc';
-          c.fillRect(x, y + 99, 128, 12);
-          c.fillStyle = '#190f0c77';
-          c.fillRect(x, y + 111, 128, 12);
-        }
-      }
-    }
-  });
-}
-
 export async function materials(scene) {
   const names = [
     'asphalt_04',
@@ -175,8 +139,9 @@ export async function materials(scene) {
       c.fillRect(0, 0, 128, 128);
     }),
   });
-  for (let i = 0; i < 4; i++) mats['wall' + i] = lambert(0xffffff, facade(i, wall.image));
+  for (let i = 0; i < 4; i++) mats['wall' + i] = lambert(0xffffff, facade(i, wall.image), { vertexColors: true });
   await streetMaterials(wall);
+  pavementMaterials(mats);
   for (const [key, map] of Object.entries({ plane, cypress })) {
     mats[key] = lambert(0xdedecc, map, { alphaTest: 0.47 });
   }
@@ -345,7 +310,7 @@ function parse(bytes, express, lotsOnly = false, saadat, tile) {
     tarashtLot(x, z) || tajLot(x, z) || nearbySites.some((s) => covers(s, x, z, 2));
   const clear = (x, z) =>
     !stationLot(x, z) && !custom(x, z) && !campusApron(x, z) && !express?.obstructed(x, z) &&
-    !squareAt(x, z, 1) && !inWater(x, z) && !regionalBlocked(x, z, true);
+    !squareAt(x, z, 1) && !inWater(x, z) && !regionalBlocked(x, z, true) && !venueApproach(x,z);
   for (let i = 0; i < bytes.length;) {
     const k = bytes[i] & 255,
       h = bytes[i++] >>> 8,
@@ -470,12 +435,14 @@ function parse(bytes, express, lotsOnly = false, saadat, tile) {
       }
       fronts.push([points, h, seed, k !== 17]);
       if (k !== 17) continue;
+      const { style, tint } = districtStyle(x, z, h, seed);
+      const wall = 'wall' + [0,2,1,3][style];
       for (let j = 0; j < n; j++) {
         const a = points[j],
           b = points[(j + 1) % n];
         const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
         batch.wall(
-          'wall' + (seed % 4),
+          wall,
           a,
           b,
           0,
@@ -484,9 +451,10 @@ function parse(bytes, express, lotsOnly = false, saadat, tile) {
           Math.max(1, Math.round(h / 3)) * 0.25,
         );
       }
+      const color = (batch.parts[wall].tint ??= []);
+      while (color.length < batch.parts[wall].pos.length) color.push(...tint);
       polygon(batch, 'roof', points, h, 4);
-      if (seed % 2 === 0)
-        batch.box('roof', (x + points[2][0]) / 2, h, (z + points[2][1]) / 2, 4, 2, 3);
+      rooftops(batch, points, h, seed);
     }
   }
   if (lotsOnly) return { lots };
@@ -495,16 +463,30 @@ function parse(bytes, express, lotsOnly = false, saadat, tile) {
   const bins = indexLots(lots);
   const posts = addSigns(tile.key, group, batch, (x, z) => !inDistrict(x, z) && clear(x, z), mats.metal, roads, lots);
   const walks = [];
-  const parking = verges(batch, roads, bins, eligible, (x, z) =>
+  const vergeClear = (x, z) =>
     clear(x, z) && !posts.some(p => Math.hypot(x - p.x, z - p.z) < 4.5) &&
     !doors.some(s => Math.hypot(x - s.door[0], z - s.door[1]) < 22) &&
-    !nearbySites.some(s => covers(s, x, z, 42)) && !inDistrict(x, z), walks);
+    !nearbySites.some(s => covers(s, x, z, 42)) && !inDistrict(x, z);
+  const parking = verges(batch, roads, bins, eligible, vergeClear, walks);
+  for (const layer of [footways, crossings, nightLanes, vines])
+    layer(batch, roads, eligible, vergeClear, bins);
+  const walls = [];
+  alleyWalls(batch, roads, eligible, vergeClear, bins, walls);
+  for (const [x, z, a, b] of walls) {
+    const r = 0.24 / (Math.hypot(a - x, b - z) || 1);
+    const u = (z - b) * r, v = (a - x) * r;
+    indexLots([[[x + u, z + v], [a + u, b + v], [a - u, b - v], [x - u, z - v]]], bins);
+  }
   for (const [points, h, seed, mapped] of fronts) {
     if (mapped) house(buildings, points, h, seed, street, signs);
-    else frontage(batch, points, h, seed, false);
+    else {
+      frontage(batch, points, h, seed, false);
+      balconies(batch, points, h, seed);
+    }
   }
   groundPatches(tile, batch);
   landscape(batch, tile.u, tile.v, roads, lots);
+  if (batch.trees) batch.trees = batch.trees.filter(([x,z]) => !venueApproach(x,z));
   batch.finish(group);
   groundGroup(group, 0, 0, [
     mats.street, mats.walk, mats.water, mats.grass, mats.lines, mats.lampPool,
@@ -517,8 +499,7 @@ function parse(bytes, express, lotsOnly = false, saadat, tile) {
 }
 // A footprint belongs to the packet with its first vertex, but long roofs
 // can extend well beyond it. Index the whole box, including negative cells.
-function indexLots(lots) {
-  const bins = new Map();
+function indexLots(lots, bins = new Map()) {
   for (const lot of lots) {
     let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
     for (const [x, z] of lot) {

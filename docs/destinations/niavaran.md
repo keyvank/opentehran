@@ -1,0 +1,17 @@
+# Niavaran gardens · باغ نیاوران
+
+`niavaran` adds six stops. From the west ticket path, turn south to the **Jahan Nama Museum** or pass through the **Jahan Nama Gallery** into the oval court of **Sahebqaraniyeh Palace**. The two small arched doors beside the large central window lead to the pool hall. Uphill, paths through **Niavaran Palace Gardens** connect the **Ahmad Shahi Pavilion** and its marble basin to the existing main palace forecourt and the **Niavaran Royal Library** beyond the cinema.
+
+## Survey and references
+
+- The local OpenStreetMap-derived `data/scene.pack` supplies the five building outlines, estate, access lanes and footways. `data/search.gz` distinguishes the museum (`6470, -12249`) from the long gallery wing (`6503, -12297`) and supplies all six search positions. The two Qajar façades are about 11–12° off the city grid, facing opposite ways. `lot` selects only these five mapped extrusions by vertex count and mean. The modern palace uses its existing `sites.js` footprint, camera and model.
+- [Ahmad Shahi Pavilion](https://en.wikipedia.org/wiki/Ahmad_Shahi_Pavilion), [entrance detail](https://commons.wikimedia.org/wiki/File:Kooshk_ahmad_shahi_IMG_3588.jpg), [Kamyar Adl’s garden view](https://commons.wikimedia.org/wiki/File:2011_Ahmad-Shahi_Pavilion_Tehran_6214852688_by_Kamyar_Adl.jpg) and [night view](https://commons.wikimedia.org/wiki/File:Ahmad_Shahs_Pavilion.jpg): yellow brick, polygonal bays, plaster shafts, pierced railings, red roof and reflecting pool.
+- [Sahebgharaniyeh Palace](https://en.wikipedia.org/wiki/Sahebgharaniyeh_Palace), [court](https://commons.wikimedia.org/wiki/File:صاحبقرانیه_تهران_(1).jpg), [wing detail](https://commons.wikimedia.org/wiki/File:295A1159.jpg) and [Kamal-ol-Molk’s historical howz khaneh view](https://commons.wikimedia.org/wiki/File:Sahebgharanieh_Hozkhaneh_by_Kamal-ol-molk.jpg): gables, ochre piers, dark arched glazing, axial basins and interior vaults.
+- [Jahan Nama Museum](https://fa.wikipedia.org/wiki/موزه_جهان‌نما) and [museum information board](https://commons.wikimedia.org/wiki/File:Jahan_Nama_Musem.jpg): painted wood with flower-and-bird motifs, antiquities, vessels and modern art.
+- [Private library](https://en.wikipedia.org/wiki/Niavaran_Palace#Private_library), [glass rods](https://commons.wikimedia.org/wiki/File:Niavaran_palace_library_(17).jpg), [reading room](https://commons.wikimedia.org/wiki/File:Niavaran_palace_library_(21).jpg) and [palace planting](https://commons.wikimedia.org/wiki/File:Niavaran_Palace_garden.jpg).
+
+## Interpretation and checks
+
+The public rooms are walkable interpretations. Upper storeys, library mezzanine and outlying wings are scenery. The gallery openings, exhibit layouts, original paintings, sculpture, planting, fountain and secondary paths are designed for this walk. No photographs are loaded. The local terrain drops roughly 17 m between the Qajar buildings. Rigid roof lines and individual level pools sit above draped paving; thresholds and steps are shallower than the photographs to accommodate the game’s ground-level camera.
+
+Checked the modules with Node and exercised the scene builder with the real terrain and a canvas stub. Verified finite geometry and indices, bounds, the five lot matches, clear approaches including the existing palace camera, continuous walking access from the ticket path and through the modeled entrances, and vehicle clearance on the mapped roads. The combined scene has 27 meshes plus shared grove instances. Only the fountain requests animated frames, within 76 m.

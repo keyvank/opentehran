@@ -1,6 +1,8 @@
 import * as T from './vendor/three.module.min.js';
 import { graphic, mats } from './scenery.js';
 import { $ } from './hud.js';
+import { windows } from './cells/facade-atlas.js';
+import { lighting as lightAlleys } from './cells/night-lanes.js';
 
 const modes = {
   day: [0xffedd4, 2.38, 0xcfe8ff, 1.66, 0xe2e1de, 1.13, 1.34, 2.96],
@@ -41,21 +43,7 @@ export async function daylight(game) {
   // Give individual windows an emission mask, leaving frames and stucco dark.
   for (let i = 0; i < 4; i++) {
     const m = mats['wall' + i];
-    m.emissiveMap = graphic(512, 512, (c) => {
-      c.fillStyle = '#000';
-      c.fillRect(0, 0, 512, 512);
-      for (let j = 0; j < 16; j++) {
-        if ((j * 13 + i * 5) % 17 > 7) continue;
-        const x = (j % 4) * 128,
-          y = (j >> 2) * 128,
-          w = [86, 100, 66, 120][i];
-        c.fillStyle = (j + i) % 3 ? '#ffc282' : '#bde6ff';
-        for (const offset of [64 - w / 2 + 5, 68]) {
-          c.fillRect(x + offset, y + 24, w / 2 - 8, 11);
-          c.fillRect(x + offset, y + 40, w / 2 - 8, i === 0 || i === 3 ? 45 : 27);
-        }
-      }
-    });
+    m.emissiveMap = windows(i);
     m.emissive.set(0xffffff);
     m.needsUpdate = true;
   }
@@ -92,6 +80,7 @@ export async function daylight(game) {
         car.lights.envMapIntensity = game.streets.district.pool.material.envMapIntensity;
     }
     scene.userData.sky = key;
+    lightAlleys(key);
     game.shadowPoint = null;
     game.dirty = true;
     const button = $('sky');

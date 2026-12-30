@@ -1,0 +1,13 @@
+# Imam Khomeini Mausoleum · حرم مطهر امام خمینی
+
+`haram` covers the public exterior and pilgrimage courts. Start at **Imam Khomeini Mausoleum** for the gold dome framed by four minarets, or take **Line 1 → Haram-e Motahar-e Imam Khomeini** (station 27, street exit). From the exit turn right, then northwest along **Salam-e Imam Promenade**. Walk beside the long pool to **Haram Gate 3**, cross the ring by the small traffic island and continue beneath the domed gateway. **Haram Bazaar** is on the right, across from the museum wing. The arcades also lead around the south side to **Haram South Portico** and **Haram West Court Fountain**.
+
+## References and limits
+
+- [OpenStreetMap, central complex](https://www.openstreetmap.org/#map=17/35.5490/51.3666) and the project's `data/scene.pack`, `data/search.gz`, `web/assets/metro.json` and terrain grid: central footprint, axis, lateral halls, bazaar and museum sides, gate number, two basins, roads and walk from the station. The local origin is `(-3023, 16750)` and the long axis runs 0.665 radians clockwise from east. Only the matching building packet starts are replaced, including overlapping roof and imagery fragments.
+- [June 2023 exterior photograph, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Seyed_Ruhollah_Khomeini%27s_tomb_in_2023.jpeg): gold drum, finials and lantern galleries, ribbed barrel roofs, four pointed corner tents, pale paired arch surrounds, blue dome and columned portico. [Architectural overview](https://en.wikipedia.org/wiki/Mausoleum_of_Ruhollah_Khomeini#Architecture): rectangular plaza and four approximately 91 m minarets.
+- Original procedural interpretation. The tower positions are regularized around the central roof; dimensions, portal openings, arcades, low pavilions, market displays, geometric ornament, lighting, fountain jets and landscaping are illustrative. Paving follows the game terrain while architectural groups have level rooflines. The walk ends at the outer doors; there are no interiors or portraits.
+
+## Checks
+
+Checked the five modules with Node, the six bilingual guide entries and cameras, scene bounds, finite attributes, index ranges, visibility and sky changes. A local collision walk sampled the metro exit, water path, Gate 3, market, east court, south colonnade and west fountain at 0.1 m intervals against the plan and retained scene-pack buildings. Also checked the width of nearby road and footpath segments for obstructions. All six arrivals resolve to the in-bounds Line 1 station. After registration, run `node tools/check_destinations.mjs haram` for the integrated arrival check.

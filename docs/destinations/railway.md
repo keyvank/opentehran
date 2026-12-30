@@ -1,0 +1,15 @@
+# Tehran Railway Station · ایستگاه راه‌آهن تهران
+
+`railway` covers the passenger platforms, station forecourt and west baggage apron. From **Tehran Railway Station**, walk under the departure board, turn left towards the east end and follow the yellow-edged crossing to the five islands. **Tehran–Mashhad Express** and **Tehran–Tabriz Sleeper** face the two ends of the train shed. The **Tehran–Qom Railcar** viewpoint looks along the moving train’s track.
+
+## Survey and references
+
+- The local OpenStreetMap extract (`data/search.gz`, `data/scene.pack` cells −2 and −1, rows 11 and 12) places the passenger station at **−198, 4647** (35.65812° N, 51.39781° E). The guide upgrades the English station pin there. The original `web/sites.js` model at **−405, 4590** is about 215 m west-northwest, on the mapped *انبار توشه راه آهن تهران* baggage-office outline. It is the **West Portico** stop; the camera stays on its apron. The square at −182, 4516 and Line 3 street door at −227.7, 4466.2 have their own arrivals.
+- [Passenger station on OpenStreetMap](https://www.openstreetmap.org/#map=18/35.65812/51.39781). In local metres the long axis runs 0.134 radians south of east. Ten passenger centre lines and two shorter sidings follow the type-10 segments. The straight platform section uses a single fitted bearing rather than the metre-rounded bends. The five long canopy outlines, two east shades, two baggage awnings and passenger hall with its platform-side strip replace eleven generic extrusions. The surrounding offices, mosque and roads retain their mapped geometry.
+- [Platform photograph](https://commons.wikimedia.org/wiki/File:Tehran_train_station.jpg): lattice steelwork, yellow supports, square hanging clocks, light paving and contrasting coach bands. [Forecourt photograph, 2018](https://commons.wikimedia.org/wiki/File:Tehran_Railway_Station_in_2018.jpg): stepped stonework, dark twin lamps, planted stone boxes, benches and the rooftop clock and sign. [Station background and services](https://en.wikipedia.org/wiki/Tehran_railway_station) informed the period details and destinations. These were visual and geographic references; the scenery, rolling stock and sign atlas are procedural.
+
+## Playable interpretation
+
+The passenger hall is an open departure gallery to preserve sightlines and access alongside the existing portico. The east walk is a game connection at ground level beyond all train stops. The actual concourse circulation, numbered platforms, ticket counters, taxi queue, equipment, train lengths, liveries and stopping positions are approximations. The train board shows sample departures. The four-car turnback is an animation over a short platform section; it does not simulate the journey to Qom.
+
+The station uses the shared terrain surface and pitches each vehicle between its bogies. Collision reserves the moving train’s full path. The most useful checks on a map refresh are the eleven outline matches, the walk across the islands at `u = 54`, and all eight arrival points against the neighbouring street cells.

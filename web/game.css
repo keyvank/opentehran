@@ -702,6 +702,11 @@ body.travel #mapKey {
   display: none;
 }
 #liftPanel { --rail: #f3b75b; }
+#game.cockpit .gameShade { opacity: 0.25; }
+#game.cockpit #speedometer, #game.cockpit #keys { display: none; }
+#game.cockpit #radar { width: min(112px, 22vw); }
+#game.cockpit #radarButton { align-items: flex-start; }
+#game.cockpit #meters { gap: 3px; }
 #liftProgress { width: 100%; height: 6px; accent-color: var(--rail); }
 #liftAction { border-radius: 8px; padding: 8px 14px; color: #271d12; background: var(--rail); }
 #liftPanel,
@@ -808,6 +813,29 @@ dialog.glass[open]:has(#sightList) {
 }
 #sightList small { line-height: 1.45; }
 #categories { justify-content: flex-start; margin-top: 12px; }
+#showMalls, #showVenues { background: #186c65; }
+dialog.glass:has(#mallBrowser) { width: min(1050px,96vw); max-height: 96dvh; }
+#mallBrowser select { min-width: 0; width: 100%; text-overflow: ellipsis; }
+#mallStage {
+  position: relative;
+  margin: 12px 0;
+  height: min(57dvh,60vw);
+  min-height: 168px;
+  background: #111524;
+  overflow: hidden;
+  border-radius: 12px;
+}
+#mallStage canvas { position: static; display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+#mallStage canvas:active { cursor: grabbing; }
+#mallStage span { position: absolute; inset: 45% 0 auto; text-align: center; }
+#mallBrowser details { margin-top: 12px; font-size: 13px; }
+#mallBrowser summary { cursor: pointer; }
+#mallBrowser a { display: inline-block; margin: 5px 8px; font-size: 12px; }
+#mallBrowser .lineChips { align-items: center; }
+@media (max-width: 620px) {
+  #mallBrowser .sightFilters { grid-template-columns: minmax(0,1fr); }
+  #mallStage { height: 40dvh; }
+}
 @media (max-width: 530px), (max-height: 550px) {
   dialog.glass[open]:has(#sightList) { padding: 14px; max-height: 96dvh; }
   #categories { gap: 4px; }

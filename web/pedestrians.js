@@ -77,7 +77,7 @@ async function loadPeople() {
   const names = ['male02', 'female02'];
   const models = await Promise.all(names.map(name => Promise.all([
     fetch(ROOT + name + '.bin').then(r => r.arrayBuffer()),
-    loader.loadAsync(ROOT + name + '.webp'),
+    loader.loadAsync(ROOT + name + '-variants.webp'),
   ])));
   return models.flatMap(([body, map], i) => {
     map.colorSpace = T.SRGBColorSpace;
@@ -134,9 +134,10 @@ function wardrobe(i, seed) {
 const angle = (x, z) => Math.atan2(x, z);
 const fract = (n) => n - Math.floor(n);
 function walker(lane, i) {
+  if (typeof lane === 'function') return lane;
   const [x, z, u, v, level, facing] = lane;
   if (facing != null)
-    return (t) => ({ x, z, y: level, yaw: facing + 0.16 * Math.sin(0.63 * t + i), walk: 0, travel: 0 });
+    return () => ({ x, z, y: level, yaw: facing, walk: 0, travel: 0 });
   const length = Math.hypot(u - x, v - z);
   const speed = 0.947 + 0.47 * fract(i * 0.618);
   const ramp = Math.min(.38, length / speed);
@@ -216,7 +217,9 @@ export async function pedestrians(parent, sites, lanes = paths, origin = AZADI) 
     for (const g of groups) g.count = 0;
     shadows.count = 0;
     for (const p of crowd) {
-      const { x, z, y, yaw, walk, travel, inside } = p.at(t);
+      const position = p.at(t);
+      if (!position) continue;
+      const { x, z, y, yaw, walk, travel, inside } = position;
       const distance = Math.hypot(east - x, south - z);
       if (distance > (inside ? 22 : 96)) continue;
       const m = groups[(p.female ? 2 : 0) + Number(distance > 28)],
@@ -230,7 +233,8 @@ export async function pedestrians(parent, sites, lanes = paths, origin = AZADI) 
       m.setMatrixAt(index, temp.matrix);
       const [, stance, cycle, offset] = p.fit;
       const phase = fract(travel / (cycle * p.scale) + offset);
-      const glance = Math.sin(offset * 31 + t * (.51 + .4 * stance)) * (.34 - .23 * walk);
+      const gaze = offset * 31 + t * (.51 + .4 * stance);
+      const glance = (Math.sin(gaze) + .36 * Math.sin(gaze * 2.7)) * (.31 - .21 * walk);
       attrs.stride.setXYZW(index, phase, walk, glance, 20 * offset + t * (1.4 + stance));
       for (const key of attributes) if (key !== 'stride') attrs[key].array.set(p[key], index * 4);
       shadow(x + .24, h, z + .16, .982, .78 * p.width, 1.74 * p.scale);
@@ -239,11 +243,12 @@ export async function pedestrians(parent, sites, lanes = paths, origin = AZADI) 
         const c = Math.cos(yaw), s = Math.sin(yaw);
         for (const side of [-1, 1]) {
           const step = fract(phase + (side < 0 ? .5 : 0));
-          if (step > .59 && step < .95 && walk > .5) continue;
+          const contact = 1 - walk * T.MathUtils.smoothstep(Math.min(step - .54, 1 - step), 0, .13);
+          if (contact < .05) continue;
           const u = .1 * side * p.width;
           const v = (.045 + (.27 - step + T.MathUtils.smoothstep(step, .54, 1)) * cycle * walk
             + side * .062 * Math.sin(17 * stance) * (1 - walk)) * p.scale;
-          shadow(x + u * c + v * s, h, z - u * s + v * c, yaw, .26 * p.width, .49 * p.scale);
+          shadow(x + u * c + v * s, h, z - u * s + v * c, yaw, .26 * p.width * contact, .49 * p.scale * contact);
         }
       }
     }
@@ -254,5 +259,38 @@ export async function pedestrians(parent, sites, lanes = paths, origin = AZADI) 
       for (const a of Object.values(m.geometry.attributes))
         if (a.isInstancedBufferAttribute) a.needsUpdate = true;
     }
+    return shadows.count > 0;
+  };
+}
+
+// Reuse a single instanced crowd across all nine streamed street tiles.
+// Retaining the route in the same slot avoids changing the wardrobe or
+// restarting a stride when a neighbouring cell streams in.
+export async function streetCrowd(game) {
+  const slots = Array.from({ length: game.software ? 16 : 32 }, () => ({}));
+  const update = await pedestrians(game.scene, [], slots.map(slot => t => slot.at?.(t)), [0, 0]);
+  let lastX = Infinity, lastZ = Infinity, cells;
+  return (x, z, time) => {
+    if (cells !== game.streets.tiles || Math.hypot(lastX - x, lastZ - z) > 24) {
+      lastX = x;
+      lastZ = z;
+      cells = game.streets.tiles;
+      const candidates = [];
+      for (const tile of cells.values()) for (const path of tile.walks || []) {
+        const d = Math.hypot((path[0] + path[2]) / 2 - x, (path[1] + path[3]) / 2 - z);
+        if (d < 142) candidates.push({ d, path });
+      }
+      const chosen = new Set(candidates.sort((a,b) => a.d - b.d).slice(0, slots.length).map(c => c.path));
+      for (const slot of slots) {
+        if (chosen.delete(slot.path)) continue;
+        slot.path = slot.at = null;
+      }
+      for (const path of chosen) {
+        const slot = slots.find(s => !s.path);
+        slot.path = path;
+        slot.at = walker(path, Math.abs(Math.round(path[0] + 13 * path[1])));
+      }
+    }
+    return update(x, z, time);
   };
 }

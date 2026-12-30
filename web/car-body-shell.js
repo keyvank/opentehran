@@ -3,6 +3,24 @@ import { signs, sat, bow, mix, profile, rounded, inset, seam, disk, gap, satin }
 import { cabin } from './car-body-cabin.js';
 import { fittings } from './car-body-ends.js';
 
+// Bake the sky occlusion of the sills and stamped waist into the paint mask
+// once per template. Apply *after* player tinting, before traffic instancing.
+// Neither path needs an extra texture, pass or per-frame work.
+export function shadeBody({ attributes: { position, color, finish } }, spec) {
+  const { W, L, cabin: [a, , , d], heights: [, front, rear] } = spec;
+  for (let i = 0; i < position.count; i++) {
+    if (!finish.getX(i)) continue;
+    const x = Math.abs(position.getX(i)), y = position.getY(i), z = position.getZ(i);
+    const side = sat((x - W + 0.145) / 0.116);
+    const sill = sat((0.59 - y) / 0.43);
+    const belt = mix(front, rear, sat((z - a) / (d - a)));
+    const lip = sat(1 - Math.abs(y - belt + 0.056) / 0.069);
+    const panel = sat((L - Math.abs(z)) / 0.54);
+    const occlusion = 1 - sill * (0.32 + side * 0.17) - lip * 0.115 * side * panel;
+    color.setXYZ(i, color.getX(i) * occlusion, color.getY(i) * occlusion, color.getZ(i) * occlusion);
+  }
+}
+
 // Coordinates on the waist are real metres. Keep the two wheel centres fixed
 // and derive the bumper returns, arches and door bottoms from those centres.
 export function bodywork(b, spec, id, taxi, detail) {
@@ -12,9 +30,9 @@ export function bodywork(b, spec, id, taxi, detail) {
   const radius = R + (truck ? 0.077 : pride ? 0.037 : 0.044);
   const lip = truck ? 0.036 : hatch || samand ? 0.047 : 0.026;
   const section = (e) => {
-    const round = truck ? 0.071 : hatch && e > 0 ? 0.163 : bend;
-    const setback = truck ? 0.074 : hatch ? 0.065 : pride ? 0.091 : 0.082;
-    const sweep = truck ? 0.009 : hatch ? 0.07 : pride ? 0.027 : 0.042;
+    const round = truck ? 0.071 : hatch && e > 0 ? 0.097 : bend;
+    const setback = truck ? 0.074 : hatch ? 0.058 : pride ? 0.091 : 0.082;
+    const sweep = truck ? 0.009 : hatch && e > 0 ? 0.014 : hatch ? 0.07 : pride ? 0.027 : 0.042;
     const edge = L - round - setback - sweep;
     const corner = W - round, arc = corner + round * Math.PI / 2;
     const wheel = Math.abs(axles[e < 0 ? 0 : 1]);
@@ -40,9 +58,9 @@ export function bodywork(b, spec, id, taxi, detail) {
   const waist = (z) => {
     const crease = fold(z), rub = Math.min(rail(z), crease - 0.093), high = belt(z);
     return [
-      [sill, 0.068], [sill + 0.023, 0.043], [rocker, 0.038], [rocker + 0.021, 0.044],
-      [rub - 0.068, 0.016], [rub, 0.009], [rub + 0.038, 0.012],
-      [crease - 0.016, 0.005], [crease, 0.002], [crease + 0.013, 0.004],
+      [sill, 0.068], [sill + 0.023, 0.043], [rocker, 0.038], [rocker + 0.021, 0.048],
+      [rub - 0.068, 0.019], [rub, 0.009], [rub + 0.038, 0.016],
+      [crease - 0.016, 0.005], [crease, 0], [crease + 0.013, 0.006],
       [high - 0.045, truck ? 0.008 : 0.022], [high - 0.014, truck ? 0.019 : 0.038],
       [high, truck ? 0.028 : hatch ? 0.067 : 0.054],
     ];
@@ -52,9 +70,9 @@ export function bodywork(b, spec, id, taxi, detail) {
   const flank = (s) => (z, y, out = 0) => [s * (width(z, y) + out), y, z];
   const car = {
     ...spec, b, detail, taxi, truck, pride, hatch, samand, sill, radius, lip, belt, rail,
-    rocker, width, flank, fold,
+    rocker, width, flank, fold, waist,
     split: truck ? 0.052 : pride ? 0.104 : hatch ? 0.147 : 0.114,
-    cut: truck ? 0.052 : pride ? 0.978 : hatch ? 1.174 : 1.19,
+    cut: truck ? 0.052 : pride ? 0.978 : hatch ? 1.174 : samand ? 1.186 : 1.214,
   };
   sides(car, -frontEnd.edge, rearEnd.edge);
   for (const end of [frontEnd, rearEnd]) {
@@ -66,8 +84,8 @@ export function bodywork(b, spec, id, taxi, detail) {
 }
 
 function sides(car, first, last) {
-  const { b, W, L, R, detail, truck, pride, hatch, axles, cabin: [a, , , d], sill,
-    lip, radius, belt, rail, fold, flank, rocker, split, cut, taxi } = car;
+  const { b, W, L, R, detail, truck, pride, hatch, samand, axles, cabin: [a, , , d], sill,
+    lip, radius, belt, rail, fold, flank, rocker, split, cut, taxi, waist } = car;
   const stations = [[first, sill]], wells = [];
   const n = detail ? 16 : 6;
   for (const centre of axles) {
@@ -94,17 +112,18 @@ function sides(car, first, last) {
     if (z - z0 > 0.001 && z1 - z > 0.001)
       stations.splice(i, 0, [z, mix(y0, y1, (z - z0) / (z1 - z0))]);
   }
-  const rows = detail
-    ? (z) => [sill, sill + 0.023, rocker, rocker + 0.021, rail(z) - 0.068, rail(z),
-      rail(z) + 0.037, fold(z) - 0.016, fold(z), fold(z) + 0.013, belt(z) - 0.045,
-      belt(z) - 0.014, belt(z)]
-    : (z) => [sill, rail(z), fold(z), belt(z)];
-  b.box(dark, 0, sill + 0.018, 0, 2 * W - 0.362, 0.108, 2 * L - 0.477);
+  const rows = stations.map(([z]) => detail ? waist(z).map(([y]) => y) : [sill, rail(z), fold(z), belt(z)]);
+  b.box(dark, 0, sill + 0.026, pride ? -0.164 : 0, 2 * W - 0.362, 0.085,
+    2 * L - (pride ? 0.81 : 0.477));
   for (const s of signs) {
     const face = flank(s);
-    b.patch(paint, stations.length - 1, rows(0).length - 1, (_, __, i, j) => {
-      const [z, h] = stations[i], levels = rows(z);
-      return face(z, Math.max(levels[j], h + j * 0.001));
+    b.patch(paint, stations.length - 1, rows[0].length - 1, (_, __, i, j) => {
+      const [z, h] = stations[i];
+      let y = Math.max(rows[i][j], h + j * 0.001);
+      // Recess the valance behind the wraparound bumper at both ends.
+      const apron = z < axles[0] - radius - lip || z > axles[1] + radius + lip;
+      if (pride && apron && z > 0) y += 0.09 * sat((0.31 - y) / 0.13);
+      return face(z, y, apron && y < 0.33 ? -0.035 : 0);
     });
     for (const edge of wells) {
       if (detail) {
@@ -125,8 +144,9 @@ function sides(car, first, last) {
       const x0 = start + 0.014, x1 = finish - 0.012;
       const trim = (z, h, out) => face(z, rail(z) + h, out);
       const reach = hatch ? 0.043 : 0.03;
-      inset(b, rounded(trim, x0, x1, -reach, reach, hatch ? 0.04 : 0.017, 0.006),
-        detail ? 7 : 2, detail ? 4 : 1, satin, undefined, detail && plastic, 0.018, 0.007, 0.1);
+      const mould = rounded(trim, x0, x1, -reach, reach, hatch ? 0.04 : 0.017, 0.006);
+      inset(b, (u, v, out) => mould(u, v, out + 0.009 * bow(v)),
+        detail ? 7 : 2, detail ? 4 : 1, satin, undefined, detail && plastic, 0.013, 0.007, 0.1);
       if (taxi) {
         b.patch(enamel, detail ? 24 : 6, 1, (u, v) => {
           const z = mix(-1.77, 1.867, u);
@@ -138,25 +158,27 @@ function sides(car, first, last) {
     if (!detail) continue;
     b.patch(dark, 1, 1, (u, v) => face(mix(start, finish, u), sill, -0.149 * v));
     for (const z of axles) b.box(rubber, s * (W - 0.095), sill + 0.018, z + radius, 0.184, truck ? 0.36 : 0.21, 0.016);
-    const foot = truck ? a + 0.045 : a + 0.038, bottom = Math.max(start + 0.035, foot + 0.039);
+    const foot = a + 0.038, bottom = Math.max(start + 0.035, foot + 0.039);
     const lowGap = (z) => [z, rocker + 0.006];
+    const shoulder = (z) => [[z, fold(z)], [z, fold(z) + 0.013], [z, belt(z) - 0.045],
+      [z, belt(z) - 0.014], [z, belt(z)]];
     seam(b, face, [lowGap(bottom + 0.042), [bottom, rocker + 0.03], [bottom - 0.01, rail(bottom)],
-      [foot, fold(foot)], [foot, belt(foot)]]);
+      ...shoulder(foot)]);
     seam(b, face, [lowGap(bottom + 0.04), lowGap(truck ? cut : finish - 0.063)]);
     for (const z of truck ? [cut] : [split, cut]) {
       if (z === split || truck) {
         seam(b, face, [lowGap(z + 0.018), [z + 0.014, rocker + 0.062], [z - 0.01, rail(z)],
-          [z, fold(z)], [z, belt(z)]]);
+          ...shoulder(z)]);
       } else {
         const steps = [lowGap(finish - 0.063), [finish - 0.021, rocker + 0.033], [finish - 0.013, R]];
         for (let i = 1; i <= 6; i++) {
-          const theta = (pride ? 1.1 : 1.16) * i / 6;
+          const theta = Math.acos((axles[1] - z + 0.028) / (radius + lip + 0.013)) * i / 6;
           steps.push([axles[1] - (radius + lip + 0.013) * Math.cos(theta), R + 0.01 + (radius + lip + 0.013) * Math.sin(theta)]);
         }
-        steps.push([z - 0.027, R * 2 + 0.105], [z - 0.017, fold(z) - 0.042], [z, fold(z) + 0.016], [z, belt(z)]);
+        steps.push([z - 0.026, R * 2 + 0.105], [z - 0.013, fold(z) - 0.042], ...shoulder(z));
         seam(b, face, steps, 0.006, 0.006);
       }
-      const x = z - (pride ? 0.148 : 0.152), y = belt(x) - (hatch ? 0.151 : 0.086);
+      const x = z - (pride ? 0.148 : 0.152), y = belt(x) - (hatch ? 0.151 : 0.075);
       if (hatch) {
         disk(b, face, gap, x, y, 0.064, 0.061, 0.006);
         disk(b, face, paint, x, y - 0.008, 0.058, 0.051, 0.009);
@@ -172,8 +194,8 @@ function sides(car, first, last) {
       if (!truck) seam(b, face, [[z - 0.01, rail(z) - 0.027], [z - 0.01, rail(z) + 0.027]], 0.006, 0.026, rubber);
     }
     if (s < 0) {
-      const z = axles[1] + (hatch ? 0.084 : 0.119), y = truck ? 0.91 : belt(z) - 0.194;
-      if (samplerRoundCap(car)) {
+      const z = axles[1] + (hatch ? 0.036 : 0.119), y = truck ? 0.91 : belt(z) - (hatch ? 0.148 : 0.194);
+      if (hatch || samand) {
         disk(b, face, gap, z, y, 0.078, 0.078, 0.006, 0, 20);
         disk(b, face, hatch ? paint : plastic, z, y, 0.072, 0.072, 0.009, 0.002, 20);
       } else {
@@ -186,10 +208,6 @@ function sides(car, first, last) {
     inset(b, rounded(face, z - 0.035, z + 0.035, y - 0.021, y + 0.021, 0.012, 0.003),
       2, 3, lens, hatch ? 'reverse' : 'indicator', gap, 0.011, 0.06, 0.08);
   }
-}
-
-function samplerRoundCap({ hatch, samand }) {
-  return hatch || samand;
 }
 
 // Develop each end as one continuous surface: a bowed centre, circular
@@ -244,7 +262,8 @@ function sheetMetal(car, end) {
     : [sill, 0.52];
   b.patch(paint, across.length - 1, levels.length, (_, __, i, j) => {
     const x = across[i];
-    return face(x, j === levels.length ? top(x) : levels[j]);
+    const y = !j && pride && back ? 0.27 : levels[j];
+    return face(x, j === levels.length ? top(x) : y, j === 0 ? -0.05 : 0);
   });
   const deck = (u, t, out = 0) => {
     const x = u * arc;
@@ -291,7 +310,7 @@ function sheetMetal(car, end) {
   }
   if (back && taxi)
     b.patch([0x418acf, 0, 0.29, 0.26, 0], 4, 7, (u, v) => deck(0.136 * (u * 2 - 1), v, 0.004));
-  Object.assign(end, { wrap, face, deck, across, high, plateY, depth, back });
+  Object.assign(end, { wrap, face, deck, across, high, plateY, back });
 }
 
 function pickup({ b, detail, L, W }) {
@@ -317,6 +336,13 @@ function pickup({ b, detail, L, W }) {
       b.box(paint, s * 0.815, 1.462, 1.225, 0.03, 0.026, 2.14);
       b.box(dark, s * 0.831, 0.832, 0.149, 0.02, 0.58, 0.018);
       b.box(chrome, s * 0.805, 0.324, -0.457, 0.143, 0.044, 1.011);
+      b.box(plastic, s * 0.842, 1.05, 1.215, 0.014, 0.016, 2.086);
+      b.box(paint, s * 0.842, 1.081, 1.215, 0.028, 0.044, 2.086);
+      b.box(paint, s * 0.785, 1.788, -0.428, 0.04, 0.044, 1.216);
+      for (const z of [-0.747, -0.046])
+        b.box(paint, s * 0.783, 1.746, z, 0.041, 0.146, 0.052);
+      for (const z of [0.51, 0.872, 1.234, 1.596, 1.958])
+        b.box(paint, s * 0.838, 0.94, z, 0.021, 0.15, 0.036);
     }
   }
   const z = L - 0.06;

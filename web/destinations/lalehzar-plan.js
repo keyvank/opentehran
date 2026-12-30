@@ -52,19 +52,19 @@ export const fronts = [
   {
     id: 'crystal', key: [2127,427,2129,408,4], h: 14.6,
     outline: [[2129,408],[2127,427],[2162,431],[2164,412]],
-    door: [0, 3.6, 4], hall: [6.8, 25.5],
+    door: [0, 3.6, 4], hall: [6.8, 25.5], curb: 2,
   },
   {
     id: 'foton', key: [2088,628,2091,607,4], h: 10.1,
     outline: [[2092.7,627.9],[2095.3,607.7],[2081,605],[2074,624]],
-    door: [2.4, 2.45, 4.5],
+    door: [2.4, 2.45, 4.5], curb: 2.1,
   },
   {
     // The packet frontage encroached on the carriageway. Pull back just
     // that edge, keeping the return walls and the neighbouring mosque clear.
     id: 'abhari', key: [2067,1019,2075,1020,4], h: 7.8,
     outline: [[2070,1019.38],[2067.2,1047.4],[2072,1048],[2075,1020]],
-    door: [0, 2.65, 4.1],
+    door: [0, 2.65, 4.1], curb: 1.94,
   },
   {
     id: 'nasr', key: [2027,1208,2028,1203,28], h: 10.45,
@@ -73,7 +73,7 @@ export const fronts = [
       [2037,1185],[2026,1184],[2029,1196],[2023,1197],[2023,1201],[2014,1201],[2015,1181],
       [2030,1183],[2031,1176],[2009,1174],[2008,1185],[2005,1170],[2028,1172],[2029,1167],
       [2030,1173]],
-    door: [-10.2, 3.48, 6.9],
+    door: [-10.2, 3.48, 6.9], curb: 5.36,
   },
   {
     id: 'jahan', key: [2066,1275,2055,1274,28], h: 10.65,
@@ -82,14 +82,14 @@ export const fronts = [
       [2092,1277],[2091,1275],[2091,1270],[2093,1269],[2101,1269],[2102,1249],[2100,1249],
       [2099,1252],[2097,1252],[2091,1256],[2088,1252],[2067,1251],[2066,1275],[2055,1274],
       [2053,1276]],
-    door: [0, 3.15, 11],
+    door: [0, 3.15, 11], curb: 3.23,
   },
   {
     // The northern end shares a party wall with an existing low shop.
     // Open the cinema at its clear southern end opposite Dehghan Alley.
     id: 'sara', key: [2038,1445,2030,1439,5], h: 15.4,
     outline: [[2035,1399],[2030,1439],[2038,1445],[2087,1423],[2087,1403]],
-    door: [11.8, 4.05, 6.4],
+    door: [11.8, 4.05, 6.4], curb: 2.6,
   },
 ].map(q => {
   const [[a,b],[u,v]] = q.outline, length = Math.hypot(u - a, v - b);
@@ -125,18 +125,15 @@ export function blocked(x, z, drive) {
     const [centre, half, depth] = q.door;
     if (Math.abs(u) <= q.half && v >= 0) {
       // Reserve the pavement under the canopies, never the driving lanes.
-      if (drive) {
-        const curb = { crystal: 2, foton: 2.1, abhari: 1.94, nasr: 5.36,
-          jahan: 3.23 + 0.053 * u, sara: 2.6 }[q.id];
-        if (v < curb) return true;
-      }
+      if (drive && v < q.curb + (q.id === 'jahan' ? 0.053 * u : 0)) return true;
       if (v < 0.38 && Math.abs(u - centre) > half - 0.22) return true;
       continue;
     }
     if (!inside(x, z, q.outline)) continue;
     if (drive) return true;
-    if (q.hall && v <= -depth) {
+    if (q.hall) {
       const a = Math.abs(u);
+      if (v > -depth - 0.13) return a > half - 0.22;
       if (a > q.hall[0] - 0.25 || v < -q.hall[1] + 0.45) return true;
       return a > 1.03 && a < 5.53 && seatRows.some(row => Math.abs(v + row) < 0.49);
     }

@@ -1,4 +1,11 @@
 import * as T from './vendor/three.module.min.js';
+import { playerWheel } from './car-wheels.js';
+import * as paykan from './garage/paykan.js';
+import * as minibus from './garage/minibus.js';
+import * as dena from './garage/dena.js';
+import * as quik from './garage/quik.js';
+import * as renault from './garage/renault.js';
+import * as patrol from './garage/patrol.js';
 import {
   Panels,
   wheel,
@@ -12,7 +19,7 @@ import {
   lens,
   stop,
 } from './motor-pool.js';
-import { bodywork } from './car-body-shell.js';
+import { bodywork, shadeBody } from './car-body-shell.js';
 
 // Metres, facing -Z. Axle positions set the wheelbase independently of the
 // overhangs. Cabin stations are cowl, roof leading/trailing edge and parcel
@@ -26,7 +33,7 @@ export const cars = {
     H: 1.455,
     R: 0.277,
     axles: [-1.23, 1.115],
-    cabin: [-0.92, -0.249, 0.809, 1.37],
+    cabin: [-0.92, -0.28, 0.872, 1.37],
     heights: [0.771, 0.898, 0.974, 0.944],
     bend: 0.135,
     rim: 0,
@@ -40,9 +47,9 @@ export const cars = {
     H: 1.434,
     R: 0.292,
     axles: [-1.11, 1.332],
-    cabin: [-1.06, -0.075, 1.219, 1.592],
-    heights: [0.684, 0.882, 1.063, 0.952],
-    bend: 0.252,
+    cabin: [-1.06, -0.075, 1.219, 1.616],
+    heights: [0.65, 0.882, 1.037, 0.966],
+    bend: 0.215,
     rim: 1,
     accel: 6.4,
   },
@@ -90,7 +97,10 @@ export const cars = {
   },
   bus: { name: 'City bus', L: 5.8, W: 1.2, H: 3.18, R: 0.51, axles: [-3.36, 3.04], rim: 2 },
 };
-export const garage = [['pride'], ['206'], ['405', true], ['samand'], ['zamyad'], ['ferrari']];
+const additional = { paykan, dena, quik, renault, patrol, minibus };
+const rims = { paykan: 'pride', dena: 'samand', quik: '206', renault: '405', patrol: 'zamyad', minibus: 'zamyad' };
+export const garage = [['pride'], ['206'], ['405', true], ['samand'], ['zamyad'], ['ferrari'],
+  ...Object.keys(additional).map(id => [id])];
 const sides = [-1, 1];
 
 function cityBus(b) {
@@ -151,31 +161,36 @@ export function model(id, taxi, detail, player = false) {
     for (const s of sides)
       for (const z of spec.axles)
         wheel(b, spec.R, spec.rim, detail, s * (spec.W - spec.R * 0.254), spec.R, z, s);
-  return b.geometry(player ? (taxi ? 0xffbe13 : spec.color) : null);
+  const geometry = b.geometry(player ? (taxi ? 0xffbe13 : spec.color) : null);
+  if (id !== 'bus') shadeBody(geometry, spec);
+  return geometry;
 }
 
 export function shadowGeometry({ W, L }) {
   return new T.PlaneGeometry(W * 3.13, L * 2.82).rotateX(-Math.PI / 2).translate(0, 0.026, 0);
 }
 export function driveCar(pool, id, taxi) {
-  const spec = cars[id];
-  const body = new T.Group(),
-    wheels = [],
+  const spec = cars[id] || additional[id].spec;
+  const wheels = [];
+  let body, lights;
+  if (additional[id]) {
+    ({ body, lights } = additional[id].build());
+  } else {
+    body = new T.Group();
     lights = pool.material.clone();
-  lights.onBeforeCompile = pool.material.onBeforeCompile;
-  const shell = new T.Mesh(model(id, taxi, true, true), lights);
-  shell.receiveShadow = true;
-  body.add(shell, new T.Mesh(shadowGeometry(spec), pool.shadow));
+    lights.onBeforeCompile = pool.material.onBeforeCompile;
+    const shell = new T.Mesh(model(id, taxi, true, true), lights);
+    shell.receiveShadow = true;
+    body.add(shell);
+  }
+  body.add(new T.Mesh(shadowGeometry(spec), pool.shadow));
   for (const s of sides) {
-    const b = new Panels();
-    wheel(b, spec.R, spec.rim, true, 0, 0, 0, s);
-    const geometry = b.geometry();
     for (const z of spec.axles) {
-      const tire = new T.Mesh(geometry, lights);
+      const tire = playerWheel(rims[id] || id, spec, s);
       tire.position.set(s * (spec.W - spec.R * 0.254), spec.R, z);
       body.add(tire);
       wheels.push(tire);
     }
   }
-  return { ...spec, name: spec.name + (taxi ? ' Taxi' : ''), body, lights, wheels };
+  return { ...spec, id, name: spec.name + (taxi ? ' Taxi' : ''), body, lights, wheels };
 }

@@ -288,6 +288,10 @@ export function guide(game, initial = 'Highlights') {
   const tabs = {
     Highlights: () => true,
     'New places': p => !!regionOf(p),
+    Venues: p => !!regionOf(p)?.venue,
+    Cafés: p => p[4] === 'cafe',
+    Restaurants: p => p[4] === 'food',
+    Theaters: p => p[4] === 'theater',
     Milad: p => miladPlaces.includes(p),
     Squares: (p) => p[4] === 'square' || p[0].endsWith(' Square'),
     Chitgar: (p) => lakePlaces.includes(p),
@@ -323,7 +327,7 @@ export function guide(game, initial = 'Highlights') {
     'Golestan Palace',
     'Tabiat Bridge',
   ];
-  const rank = (p) => (order.includes(p[0]) ? order.indexOf(p[0]) : 100);
+  const rank = (p) => (order.includes(p[0]) ? order.indexOf(p[0]) : order.length);
   const all = places.filter((p) => p[4] !== 'street' || regionOf(p)).sort((a, b) => rank(a) - rank(b));
   const render = () => {
     const query = fold($('sightSearch').value);
@@ -365,6 +369,19 @@ export function guide(game, initial = 'Highlights') {
       render();
     };
     $('categories').append(b);
+  }
+  for (const [id,label,code] of [
+    ['showVenues','3D venues · مکان‌ها','study-'],
+    ['showMalls','3D malls · مراکز خرید','malls'],
+  ]) {
+    const studies = document.createElement('button');
+    studies.textContent = label;
+    studies.id = id;
+    studies.onclick = async () => {
+      const { showMall } = await import('./mall-sections/viewer.js');
+      if (d.open && studies.isConnected) showMall(game,code);
+    };
+    $('categories').prepend(studies);
   }
   area.onchange = () => {
     filter = area.value ? 'New places' : 'Highlights';

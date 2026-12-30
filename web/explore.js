@@ -14,6 +14,8 @@ import {
 import { landmarks } from './landmarks.js';
 import { district, tours } from './district.js';
 import { driveCar, garage } from './cars.js';
+import { Drivetrain } from './driving.js';
+import { DriverView, supportsCabin } from './cockpits/view.js';
 import { grove } from './grove.js';
 import { height, elevation, loadTerrain } from './terrain.js';
 import { Overpasses, loadBridges } from './bridges.js';
@@ -29,6 +31,8 @@ import { lakeView, lakeBlocked, nearLake, lakeMap } from './chitgar-plan.js';
 import { milad, miladBlocked, miladView } from './milad-plan.js';
 import { MiladLift } from './milad-lift.js';
 import { regionalBlocked, regionalView, sceneryRegions } from './destinations/regions.js';
+import { venueRise } from './venues/index.js';
+import { streetCrowd } from './pedestrians.js';
 import { driveView } from './ashrafi-plan.js';
 import { rampDrives } from './ramp-plan.js';
 import { daylight } from './daylight.js';
@@ -228,6 +232,7 @@ export class Explore {
   speed = 0;
   keys = new Set();
   cameraMode = 0;
+  power = new Drivetrain();
   dirty = true;
   constructor(state, hud, openMap, toast) {
     this.state = state;
@@ -321,9 +326,11 @@ export class Explore {
     this.centralStreets = centralStreets(this);
     this.motorists = highwayTraffic(this.scene, this.streets.district.pool, this.software);
     this.fleet = new Map([['ferrari', sports]]);
+    this.driver = new DriverView(this);
     this.scene.remove(sports.body);
     this.chooseCar(0);
     this.regions = sceneryRegions(this);
+    this.pedestrianStreets = await streetCrowd(this);
     await this.regions.prepare([this.x, this.z]);
     this.car.body.position.set(RING[0], height(...RING) + 0.083, RING[1]);
     this.car.body.rotation.y = -Math.PI / 2;
@@ -521,6 +528,9 @@ export class Explore {
       this.scene.remove(this.car.body);
     }
     this.car = next;
+    this.power.reset();
+    if (this.cameraMode === 3 && !supportsCabin(next.id)) this.cameraMode = 0;
+    if (this.driver.active) this.driver.load(next.id);
     this.scene.add(next.body);
     $('carName').textContent = next.name;
     this.dirty = true;
@@ -567,6 +577,7 @@ export class Explore {
       } else this.toast('Car called to your position');
     }
     this.speed = this.yaw = this.pitch = this.cameraMode = 0;
+    this.power.reset();
     this.drive = !this.drive;
     this.sync();
     this.followSurface();
@@ -641,6 +652,7 @@ export class Explore {
     if (!(await this.loadNeighborhood(p))) return false;
     this.metro.reset();
     this.lift.reset();
+    this.power.reset();
     this.metro.goal = viewpoint?.goal ?? null;
     this.x = p[0];
     this.z = p[1];
@@ -743,9 +755,11 @@ export class Explore {
       const dx = e.clientX - this.drag[0],
         dy = e.clientY - this.drag[1];
       this.drag = [e.clientX, e.clientY];
-      if (this.drive) this.yaw -= dx * 0.006;
+      if (this.driver.active) this.yaw = clamp(this.yaw + dx * 0.0045, -1.32, 1.32);
+      else if (this.drive) this.yaw -= dx * 0.006;
       else this.heading += dx * 0.005;
-      this.pitch = clamp(this.pitch - dy * 0.004, this.drive ? -0.55 : -1.25, this.drive ? 0.18 : 1.28);
+      this.pitch = clamp(this.pitch - dy * 0.004, this.driver.active ? -0.7 : this.drive ? -0.55 : -1.25,
+        this.driver.active ? 0.38 : this.drive ? 0.18 : 1.28);
       this.dirty = true;
     };
     $('world').onpointerup = $('world').onpointercancel = () => (this.drag = null);
@@ -807,7 +821,12 @@ export class Explore {
   }
   cameraChange() {
     this.yaw = this.pitch = 0;
-    if (this.drive) this.cameraMode = (this.cameraMode + 1) % 3;
+    if (this.drive) {
+      const modes = supportsCabin(this.car.id) ? [0, 3, 1, 2] : [0, 1, 2];
+      this.cameraMode = modes[(modes.indexOf(this.cameraMode) + 1) % modes.length];
+      if (this.driver.active) this.driver.load(this.car.id);
+      this.toast(['Chase', 'High chase', 'Hood', 'Driver’s seat · Drag to look around'][this.cameraMode]);
+    }
     this.dirty = true;
   }
   simulate(dt) {
@@ -822,25 +841,14 @@ export class Explore {
     const turn = Number(k.has('d') || k.has('arrowright')) - Number(k.has('a') || k.has('arrowleft'));
     let sideways = 0;
     if (this.drive) {
-      const friction = k.has(' ') ? 23 : forward ? 0 : 4;
-      this.speed = clamp(
-        this.speed + forward * (this.speed * forward < 0 ? 16 : this.car.accel) * dt,
-        -13,
-        46,
-      );
-      this.speed = Math.sign(this.speed) * Math.max(0, Math.abs(this.speed) - friction * dt);
-      this.heading += turn * clamp(this.speed * 0.21, -1.45, 1.45) * dt;
-      if (!this.drag && Math.abs(this.speed) > 0.2) this.yaw *= Math.exp(-dt * 4);
-      this.car.lights.emissiveIntensity = k.has(' ') || forward < 0 ? 3 : 0.6;
-      for (const wheel of this.car.wheels) {
-        wheel.rotation.x -= (this.speed * dt) / this.car.R;
-        if (this.car.axles && wheel.position.z < 0) {
-          // Front tires steer about their vertical pivots before axle spin.
-          const target = -turn * Math.min(0.52, 4 / Math.max(1, Math.abs(this.speed)));
-          wheel.rotation.order = 'YXZ';
-          wheel.rotation.y += (target - wheel.rotation.y) * (1 - Math.exp(-13 * dt));
-          if (Math.abs(target - wheel.rotation.y) > 0.001) this.dirty = true;
-        }
+      const s = Math.sin(this.heading), c = Math.cos(this.heading);
+      const seg = this.deck?.segment;
+      const grade = seg ? (seg.yb - seg.ya) / seg.l * (s * seg.dx - c * seg.dz) / seg.l :
+        (height(this.x + s, this.z - c) - height(this.x - s, this.z + c)) * 0.5;
+      this.power.step(this, dt, forward, turn, k.has(' '), grade);
+      if (!this.drag && Math.abs(this.speed) > 0.2) {
+        this.yaw *= Math.exp(-dt * 4);
+        if (this.driver.active) this.pitch *= Math.exp(-dt * 4);
       }
     } else {
       const pace = k.has('shift') ? 7 : 2.8;
@@ -942,8 +950,9 @@ export class Explore {
     const grade = (this.deck?.y ?? height(...p)) - height(...p) + this.lift.rise;
     $('elevation').textContent = `${Math.round(elevation(...p) + grade).toLocaleString('en-US')} m ASL`;
     $('speed').textContent = String(Math.round(Math.abs(this.speed) * 3.6)).padStart(3, '0');
-    $('gear').textContent = this.speed < 0 ? 'R' : Math.min(6, 1 + Math.floor(this.speed / 8));
-    $('rev').style.width = `${12 + (Math.abs(this.speed) / 46) * 88}%`;
+    $('gear').textContent = this.power.gear < 0 ? 'R' : this.power.gear;
+    $('rev').style.width = `${Math.min(100, this.power.rpm / 70)}%`;
+    $('game').classList.toggle('cockpit', this.driver.active);
     const a = (((((this.heading + this.yaw) * 180) / Math.PI) % 360) + 360) % 360;
     $('bearing').textContent = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(a / 45) % 8];
     $('degrees').textContent = Math.round(a) + '°';
@@ -960,7 +969,8 @@ export class Explore {
     let cameraHeight = this.streets.district.shop(this.x, this.z) ? 1.9 : 1.7,
       distance = 0,
       pitch = this.pitch;
-    if (!this.drive) cameraHeight += marketLevel(this.x, this.z) + lobbyRise(this.x, this.z);
+    if (!this.drive) cameraHeight += marketLevel(this.x, this.z) + lobbyRise(this.x, this.z)
+      + venueRise(this.x, this.z, height);
     if (this.drive) {
       const mobile = innerWidth < 710;
       this.car.body.position.set(this.x, floor + (this.deck?.road ? 0.006 : 0.083), this.z);
@@ -978,9 +988,11 @@ export class Explore {
         'YXZ',
       );
       const long = Math.max(0, this.car.L - 2.35);
-      distance = [(mobile ? 7.5 : 6.55) + long, 10 + long, -1.9 - long][this.cameraMode];
-      cameraHeight = [this.car.H ? this.car.H + 0.94 : 2.18, 4.7 + long, Math.max(1.24, (this.car.H || 0) * 0.74)][this.cameraMode];
-      pitch += [-0.109, -0.255, -0.04][this.cameraMode];
+      distance = [(mobile ? 7.5 : 6.55) + long, 10 + long, -1.9 - long, 0][this.cameraMode];
+      cameraHeight = [this.car.H ? this.car.H + 0.94 : 2.18, 4.7 + long,
+        Math.max(1.24, (this.car.H || 0) * 0.74), this.car.H - 0.23][this.cameraMode];
+      pitch += [-0.109, -0.255, -0.04, -0.105][this.cameraMode];
+      this.driver.slope = carPitch;
       pitch += carPitch * 0.7;
       if (distance > 0) {
         cameraHeight -= Math.sin(this.pitch) * distance;
@@ -1001,7 +1013,8 @@ export class Explore {
     this.car.body.visible = !this.drive || distance > 2.9;
     const near = dist([this.x, this.z], AZADI) < 340;
     if (this.drive || this.speed || this.drag || this.keys.size) this.lens = null;
-    const fov = this.lens ? this.lens / Math.min(1, this.camera.aspect) :
+    const fov = this.driver.active ? (this.camera.aspect < 1 ? 80 : 64) :
+      this.lens ? this.lens / Math.min(1, this.camera.aspect) :
       near && !this.drive ? (this.camera.aspect < 1 ? 79 : 55) : innerWidth < 710 ? 70 : 60;
     if (fov !== this.camera.fov) {
       this.camera.fov = fov;
@@ -1018,7 +1031,12 @@ export class Explore {
       ),
       this.z + distance * Math.cos(h),
     );
-    this.camera.rotation.set(pitch, -h, 0, 'YXZ');
+    if (this.driver.active) {
+      // Offset the eye to the driver's left, just behind the steering column.
+      this.camera.position.x -= 0.355 * Math.cos(this.heading);
+      this.camera.position.z -= 0.355 * Math.sin(this.heading);
+    }
+    this.camera.rotation.set(pitch, -h, this.driver.active ? -this.car.body.rotation.z : 0, 'YXZ');
     if (!this.shadowPoint || dist(this.shadowPoint, [this.x, this.z]) > 28) {
       this.sun.position.set(this.x - 83, floor + 67, this.z - 55);
       this.sun.target.position.set(this.x, floor, this.z);
@@ -1040,6 +1058,7 @@ export class Explore {
     this.inEnghelab = this.enghelab(this.x, this.z, performance.now());
     this.centralStreets(this.x, this.z);
     this.inRegion = this.regions.draw(this.x, this.z, performance.now());
+    this.inCrowd = this.pedestrianStreets(this.x, this.z, performance.now());
     this.inTraffic = this.motorists(
       this.expressways,
       this.x,
@@ -1054,6 +1073,7 @@ export class Explore {
     this.lift.draw();
     this.inChitgar = this.chitgar(this.x, this.z, performance.now());
     this.renderer.render(this.scene, this.camera);
+    if (this.driver.active) this.driver.draw(performance.now());
   }
   tick(t) {
     requestAnimationFrame((now) => this.tick(now));
@@ -1076,6 +1096,7 @@ export class Explore {
     if (
       (this.inTraffic ||
         this.inRegion ||
+        this.inCrowd ||
         this.inChitgar ||
         this.inTajrish ||
         this.inTarasht ||

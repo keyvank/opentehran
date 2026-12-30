@@ -6,6 +6,9 @@ import { shopLabel, streetFace } from './frontages.js';
 import { detailQuad, drawDetails, tiles } from './detail-atlas.js';
 import { roofPlant } from './detail-roofs.js';
 import { shopFront, upperFront } from './detail-fronts.js';
+import { districtStyle } from './district-style.js';
+import { block as balconies } from './balconies.js';
+import { block as rooftop } from './rooftops.js';
 
 // Tehran courtyard doors, from the sheet-metal and ironwork patterns in
 // the Zanjani and Gheytarieh street references. Four pairs share one atlas.
@@ -229,11 +232,13 @@ export function house(batch, points, h, seed, street, signs) {
   const [r, g, b] = tone;
   const light = (r + 2 * g + b) / 4;
   const warm = r - b;
-  const brick = warm > 54 || (warm > 32 && light < 190);
+  const palette = districtStyle(...points[0], h, seed);
+  const brick = warm > 54 || (warm > 32 && light < 190) || (palette.style === 1 && light < 221);
   const finish = light > 223 || warm < 23 ? 'laneFlats' : 'laneOffices';
-  const tint = tone.map((v, i) => clamp(1.02 + (light - 216) / 210 +
-    (v - light - [19, 3, -23][i]) / 125, 0.52, 1.32));
+  const tint = tone.map((v, i) => clamp((1.02 + (light - 216) / 210 +
+    (v - light - [19, 3, -23][i]) / 125) * palette.tint[i], 0.52, 1.32));
   const style = Math.imul(seed, 0x9e3779b1) >>> 16;
+  const atlas = (style & 3) === 0 ? 'wall' + [0,2,1,3][palette.style] : null;
   const front = streetFace(points, true, street);
   const text = front && shopLabel(points);
   const shop = front && (!!text || (front.gap < 9 && front.length > 6 && style % 4 === 0));
@@ -267,25 +272,29 @@ export function house(batch, points, h, seed, street, signs) {
     batch.wall(wall, a, end, base, wallHeight, len / scale, wallHeight / scale);
     if (wall === 'laneStone') paint(batch, wall, tint);
     if (windows) {
-      const cols = finish === 'laneFlats' ? 2 : 4;
-      const bays = Math.max(1, Math.round(len / 3.45)), rows = cols === 2 ? 2 : 3;
-      batch.wall(finish, facing ? front.a : a, facing ? front.b : end, course, top - course,
+      const cladding = atlas || finish;
+      const cols = cladding === 'laneFlats' ? 2 : 4;
+      const bays = Math.max(1, Math.round(len / 3.45)), rows = atlas ? 4 : cols === 2 ? 2 : 3;
+      batch.wall(cladding, facing ? front.a : a, facing ? front.b : end, course, top - course,
         bays / cols, (levels - 1) / rows);
       // Shift by whole bays so adjacent lots do not all start with a
       // balcony. Match the furnished bay below to the recess in the map.
       const first = facing && (style & 4) ? -((style >> 8) % bays) : (style >> 4) + i;
       const u = (first % cols) / cols, v = ((style >> 6) % rows) / rows - (cols === 2 ? 0.11 : 0);
-      const uv = batch.parts[finish].uv;
+      const uv = batch.parts[cladding].uv;
       for (let n = uv.length - 8; n < uv.length; n += 2) {
         uv[n] += u;
         uv[n + 1] += v;
       }
-      paint(batch, finish, tint);
+      paint(batch, cladding, tint);
     }
     batch.wall('laneCoping', a, end, top, parapet, len / 3, parapet / 3);
   }
   roof(batch, points, top, tone);
-  if (h > 4) roofPlant(batch, points, cx, cz, top, style);
+  if (h > 4) {
+    if (style & 8) rooftop(batch, points, h, seed, top);
+    else roofPlant(batch, points, cx, cz, top, style);
+  }
   if (!front) return;
   const { a, length: w, nx, nz, gap } = front;
   const p = (u, y, d) => [a[0] + nz * u + nx * d, grade + y, a[1] - nx * u + nz * d];
@@ -344,5 +353,8 @@ export function house(batch, points, h, seed, street, signs) {
       slab('laneCoping', u - 0.12, u + span + 0.12, head, 0.14);
     }
   }
-  if (ordinary && levels > 1) upperFront(frame, w, floor, (top - course) / (levels - 1), levels, style);
+  if (ordinary && levels > 1) {
+    if (atlas && levels > 2) balconies(batch, points, top - grade, seed, { front, p, floor, levels });
+    else upperFront(frame, w, floor, (top - course) / (levels - 1), levels, style);
+  }
 }

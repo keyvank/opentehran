@@ -1,0 +1,8 @@
+export const venue = {
+  name: 'Fenjané Cafe',
+  fa: 'کافی شاپ فنجانه',
+  photos: [],
+  observed: '',
+  estimated:
+    'Roster e18 is کافی شاپ فنجانه (Fenjané Cafe) at 35.700607, 51.395996 on Enghelab Street, Tehran, matching OpenStreetMap node 10147437584 (amenity=cafe, created Nov 2022) on the north side near Fakhr Razi / Kucheh Sarv. No verified photo of this exact Fenjané branch was found. Balad search for the exact Persian name returns only other branches: کافی شاپ فنجانه on Roudaki South / Azadi (6Flet82bVAp9Vu, ~1.5 km west), TehranSar (1anJzd8Oun6NfG), Kerman branches and Bandar Abbas; none is this Enghelab branch. Balad’s nearby listing کافه دلژین (4uO4ymosXQYxYF, 9 m from the pin, خ انقلاب، خ فخر رازی، خ سرو) has 0 photos. Google Maps at these exact coordinates now returns a different current business, کافی شاپ دلژین (35.7006105, 51.39601, Instagram cafe.delzhin), whose sole search-result interior photo visibly carries دوستان دلژین notices on the columns; it is not the Fenjané name or branding, so it is not used as evidence of Fenjané’s architecture or furnishings. CafeYab’s fenjaneh page is بیکری فنجانه in Shad Abad (35.66738, 51.29830), a different bakery/cafe branch; Fidilio exact-name search returns 0 venues; Behtarino has no matching route/listing; the local CafeYab sitemap, Fidilio vendor sitemaps, Google web/image searches, DuckDuckGo, Bing, Brave, Yandex, SearXNG instances and Instagram access yielded no Fenjané Enghelab imagery. Because no verified image of this specific branch’s frontage, interior or furnishings could be viewed, only metadata is supplied and no geometry is drawn.',
+};
